@@ -48,12 +48,9 @@
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
     /* Smooth modal transitions */
-    .modal-backdrop {
-      transition: opacity 0.2s ease;
-    }
-    .modal-panel {
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
+    .modal-backdrop { transition: opacity 0.2s ease; }
+    .modal-panel { transition: transform 0.2s ease, opacity 0.2s ease; }
+
     /* Ensure hidden modals never intercept clicks */
     .hidden-modal {
       display: none !important;
@@ -140,9 +137,7 @@
         <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <!-- Calendar Header Controls -->
           <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <h2 id="calendarMonthTitle" class="text-lg sm:text-xl font-bold text-slate-900">December 2026</h2>
-            </div>
+            <h2 id="calendarMonthTitle" class="text-lg sm:text-xl font-bold text-slate-900">December 2026</h2>
             <div class="flex items-center gap-2">
               <button type="button" id="todayBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 transition">
                 Today
@@ -206,7 +201,7 @@
             </div>
           </div>
 
-          <!-- Upcoming Next Compact Panel -->
+          <!-- Upcoming Next Mini-Cards -->
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -215,7 +210,7 @@
                 </span>
                 <div>
                   <h3 class="text-sm font-bold text-slate-900">Upcoming Next</h3>
-                  <p class="text-[11px] text-slate-500">Next pending activities</p>
+                  <p class="text-[11px] text-slate-500">Next 4 pending activities</p>
                 </div>
               </div>
               <button type="button" data-action="goto-upcoming" class="text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1 transition">
@@ -262,7 +257,7 @@
         </div>
 
         <div id="upcomingListContainer" class="p-5 space-y-6 bg-slate-50/40">
-          <!-- Populated dynamically with grouped cards by JS -->
+          <!-- Populated dynamically with grouped 2-column cards by JS -->
         </div>
       </div>
     </section>
@@ -394,55 +389,64 @@
   <!-- ========================================================= -->
   <div id="activityModal" class="hidden-modal fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div id="activityModalBackdrop" class="modal-backdrop absolute inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
-    <div class="modal-panel relative z-10 w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div class="modal-panel relative z-10 w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <h3 id="modalTitle" class="text-base font-bold text-slate-900">Add Activity</h3>
         <button type="button" id="closeActivityModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition" aria-label="Close modal">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="activityForm" class="p-6 space-y-4">
+      <form id="activityForm" class="p-6 space-y-4 overflow-y-auto">
         <input type="hidden" id="actId" />
 
         <div>
           <label for="actTitle" class="block text-xs font-semibold text-slate-700 mb-1.5">Title <span class="text-rose-500">*</span></label>
-          <input id="actTitle" type="text" required placeholder="e.g., Flight to Manila, Team Sync, Gym..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+          <input id="actTitle" type="text" required placeholder="e.g., Trip to Siargao, Team Sync, Gym..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
         </div>
 
+        <!-- Start Date & Optional End Date -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="actDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Date <span class="text-rose-500">*</span></label>
+            <label for="actDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Start Date (From) <span class="text-rose-500">*</span></label>
             <input id="actDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
           </div>
           <div>
-            <label for="actTime" class="block text-xs font-semibold text-slate-700 mb-1.5">Time <span class="text-rose-500">*</span></label>
-            <input id="actTime" type="time" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="actEndDate" class="block text-xs font-semibold text-slate-700">End Date <span class="text-slate-400 font-normal">(optional)</span></label>
+              <button type="button" id="clearEndDateBtn" class="hidden text-[11px] font-semibold text-brand-600 hover:text-brand-700 transition">Clear</button>
+            </div>
+            <input id="actEndDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="actTime" class="block text-xs font-semibold text-slate-700 mb-1.5">Start Time <span class="text-rose-500">*</span></label>
+            <input id="actTime" type="time" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+          </div>
           <div>
             <label for="actDuration" class="block text-xs font-semibold text-slate-700 mb-1.5">Duration (minutes)</label>
             <input id="actDuration" type="number" min="5" max="1440" step="5" value="60" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
           </div>
-          <div>
-            <label for="actCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
-            <select id="actCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-              <option value="Meeting">Meeting</option>
-              <option value="Work">Work</option>
-              <option value="Personal">Personal</option>
-              <option value="Health">Health</option>
-              <option value="Learning">Learning</option>
-              <option value="Travel">Travel</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
+        </div>
+
+        <div>
+          <label for="actCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
+          <select id="actCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+            <option value="Meeting">Meeting</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Health">Health</option>
+            <option value="Learning">Learning</option>
+            <option value="Travel">Travel</option>
+            <option value="Other">Other</option>
+          </select>
         </div>
 
         <div>
           <label for="actNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Notes</label>
-          <textarea id="actNotes" rows="3" placeholder="Optional details, location, links..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-none"></textarea>
+          <textarea id="actNotes" rows="3" placeholder="Optional details, hotel/flight info, meeting link..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-none"></textarea>
         </div>
 
         <label class="inline-flex items-center gap-2.5 cursor-pointer select-none pt-1">
@@ -507,8 +511,6 @@
       'use strict';
 
       const STORAGE_KEY = 'gio_activities_clean_v1';
-
-      // Default "today" anchored to Dec 29, 2026
       const TODAY_STR = '2026-12-29';
 
       const CATEGORY_META = {
@@ -550,7 +552,7 @@
         }
       }
 
-      // Escape HTML to prevent XSS in user-entered titles/notes
+      // Escape HTML to prevent XSS
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -564,6 +566,45 @@
         return String(n).padStart(2, '0');
       }
 
+      // Date & Multi-day helpers
+      function parseDateUTC(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return Date.UTC(y, m - 1, d);
+      }
+
+      function diffDaysInclusive(startStr, endStr) {
+        const ms = parseDateUTC(endStr) - parseDateUTC(startStr);
+        return Math.max(1, Math.round(ms / 86400000) + 1);
+      }
+
+      function getEffectiveEndDate(act) {
+        return (act.endDate && act.endDate >= act.date) ? act.endDate : act.date;
+      }
+
+      function isMultiDay(act) {
+        return Boolean(act.endDate && act.endDate > act.date);
+      }
+
+      function occursOnDate(act, dateStr) {
+        const end = getEffectiveEndDate(act);
+        return dateStr >= act.date && dateStr <= end;
+      }
+
+      function overlapsPrefix(act, prefix) {
+        // Check if [act.date, endDate] overlaps a given month ('YYYY-MM') or year ('YYYY')
+        const end = getEffectiveEndDate(act);
+        if (prefix.length === 4) {
+          const yStart = `${prefix}-01-01`;
+          const yEnd = `${prefix}-12-31`;
+          return act.date <= yEnd && end >= yStart;
+        }
+        const [y, m] = prefix.split('-').map(Number);
+        const lastDay = new Date(y, m, 0).getDate();
+        const mStart = `${prefix}-01`;
+        const mEnd = `${prefix}-${pad2(lastDay)}`;
+        return act.date <= mEnd && end >= mStart;
+      }
+
       function formatDisplayDate(dateStr) {
         const [y, m, d] = dateStr.split('-').map(Number);
         const dt = new Date(y, m - 1, d);
@@ -574,6 +615,17 @@
         const [y, m, d] = dateStr.split('-').map(Number);
         const dt = new Date(y, m - 1, d);
         return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatMonthDay(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
+
+      function formatDateRangeShort(act) {
+        if (!isMultiDay(act)) return formatMonthDay(act.date);
+        return `${formatMonthDay(act.date)} – ${formatMonthDay(act.endDate)}`;
       }
 
       function formatCompactDate(dateStr) {
@@ -626,6 +678,18 @@
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Pending</span>`;
       }
 
+      function getMultiDayBadgeHtml(act, onDateStr = null) {
+        if (!isMultiDay(act)) return '';
+        const rangeText = formatDateRangeShort(act);
+        let dayInfo = '';
+        if (onDateStr) {
+          const total = diffDaysInclusive(act.date, act.endDate);
+          const current = diffDaysInclusive(act.date, onDateStr);
+          dayInfo = ` · Day ${current} of ${total}`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80"><i data-lucide="calendar-range" class="w-3 h-3 text-slate-400"></i>${rangeText}${dayInfo}</span>`;
+      }
+
       // Navigation & Views
       function setActiveView(viewName) {
         activeView = viewName;
@@ -668,12 +732,6 @@
         const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
         const daysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
 
-        const byDate = {};
-        activities.forEach(a => {
-          if (!byDate[a.date]) byDate[a.date] = [];
-          byDate[a.date].push(a);
-        });
-
         const totalCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
         let html = '';
 
@@ -697,7 +755,9 @@
           const dateStr = `${cellYear}-${pad2(cellMonth + 1)}-${pad2(cellDay)}`;
           const isToday = dateStr === TODAY_STR;
           const isSelected = dateStr === selectedDate;
-          const dayActs = (byDate[dateStr] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+          const dayActs = activities
+            .filter(act => occursOnDate(act, dateStr))
+            .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
           const cellBg = isSelected
             ? 'bg-brand-50/70 ring-2 ring-inset ring-brand-500/70'
@@ -713,12 +773,16 @@
                 ? 'text-slate-700 font-semibold'
                 : 'text-slate-400 font-medium';
 
-          let dotsHtml = '';
+          let indicatorsHtml = '';
           if (dayActs.length > 0) {
             const visible = dayActs.slice(0, 4);
-            dotsHtml = `<div class="mt-1.5 flex flex-wrap items-center gap-1">` +
+            indicatorsHtml = `<div class="mt-1.5 flex flex-wrap items-center gap-1">` +
               visible.map(act => {
                 const meta = CATEGORY_META[act.category] || CATEGORY_META.Other;
+                if (isMultiDay(act)) {
+                  // Pill bar indicator for multi-day activities
+                  return `<span class="h-2 w-4 rounded-full ${meta.dot} ${act.completed ? 'opacity-40' : ''}" title="${escapeHtml(act.title)} (${formatDateRangeShort(act)})"></span>`;
+                }
                 return `<span class="w-2 h-2 rounded-full ${meta.dot} ${act.completed ? 'opacity-40' : ''}" title="${escapeHtml(act.title)} (${escapeHtml(act.category)})"></span>`;
               }).join('') +
               (dayActs.length > 4 ? `<span class="text-[10px] font-semibold text-slate-500">+${dayActs.length - 4}</span>` : '') +
@@ -728,7 +792,7 @@
           html += `
             <button type="button" data-date="${dateStr}" class="calendar-day-cell relative min-h-[70px] sm:min-h-[88px] p-1.5 sm:p-2 text-left transition flex flex-col justify-start ${cellBg}">
               <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs ${dayNumClass}">${cellDay}</span>
-              ${dotsHtml}
+              ${indicatorsHtml}
             </button>
           `;
         }
@@ -745,7 +809,7 @@
 
         headingEl.textContent = formatDisplayDate(selectedDate);
         const dayActs = activities
-          .filter(a => a.date === selectedDate)
+          .filter(a => occursOnDate(a, selectedDate))
           .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
         countEl.textContent = `${dayActs.length} ${dayActs.length === 1 ? 'activity' : 'activities'} scheduled`;
@@ -771,17 +835,16 @@
           const meta = CATEGORY_META[act.category] || CATEGORY_META.Other;
           return `
             <article class="relative overflow-hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-              <!-- Left Category Accent Stripe -->
               <span class="absolute left-0 top-0 bottom-0 w-1.5 ${meta.stripe}"></span>
 
               <div class="pl-5 pr-4 py-4">
-                <!-- Top Row: Badge + Status Pill -->
                 <div class="flex items-center justify-between gap-2 mb-2.5">
                   ${getCategoryBadgeHtml(act.category, 'sm')}
                   ${getStatusPillHtml(act.completed)}
                 </div>
 
-                <!-- Title & Notes -->
+                ${isMultiDay(act) ? `<div class="mb-2">${getMultiDayBadgeHtml(act, selectedDate)}</div>` : ''}
+
                 <div class="flex items-start gap-2.5">
                   <button type="button" data-action="toggle-complete" data-id="${act.id}" class="mt-0.5 shrink-0 text-slate-300 hover:text-brand-600 transition" title="${act.completed ? 'Mark as pending' : 'Mark as completed'}">
                     ${act.completed
@@ -794,7 +857,6 @@
                   </div>
                 </div>
 
-                <!-- Footer Row: Time/Duration + Edit/Delete Actions -->
                 <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                   <div class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
                     <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
@@ -817,14 +879,14 @@
         }).join('');
       }
 
-      // Upcoming Next Mini-Cards on the Calendar View Right Panel
+      // Upcoming Next Mini-Cards beneath Daily Agenda
       function renderUpcomingNext() {
         const container = document.getElementById('upcomingNextList');
         if (!container) return;
 
-        // Show up to 4 upcoming incomplete activities (today or future)
+        // Include incomplete activities that end on or after TODAY_STR
         const upcoming = activities
-          .filter(a => !a.completed && a.date >= TODAY_STR)
+          .filter(a => !a.completed && getEffectiveEndDate(a) >= TODAY_STR)
           .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
           .slice(0, 4);
 
@@ -843,15 +905,16 @@
 
         container.innerHTML = upcoming.map(a => {
           const meta = CATEGORY_META[a.category] || CATEGORY_META.Other;
+          const dateLabel = isMultiDay(a) ? formatDateRangeShort(a) : formatCompactDate(a.date);
           return `
             <button type="button" data-action="select-date" data-date="${a.date}" class="w-full text-left relative overflow-hidden bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-brand-200 transition p-3 pl-4 flex items-center justify-between gap-3 group">
               <span class="absolute left-0 top-0 bottom-0 w-1 ${meta.stripe}"></span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                   <span class="w-2 h-2 rounded-full ${meta.dot} shrink-0"></span>
-                  <span>${formatCompactDate(a.date)}</span>
+                  <span class="truncate">${dateLabel}</span>
                   <span class="text-slate-300">·</span>
-                  <span>${formatTime(a.time)}</span>
+                  <span class="shrink-0">${formatTime(a.time)}</span>
                 </div>
                 <p class="text-xs font-bold text-slate-900 truncate mt-0.5 group-hover:text-brand-700 transition">${escapeHtml(a.title)}</p>
               </div>
@@ -862,7 +925,7 @@
       }
 
       // =========================================================
-      // UPCOMING TAB (Grouped by Date in Crisp Cards)
+      // UPCOMING TAB (Grouped by Date in Crisp 2-Column Cards)
       // =========================================================
       function renderUpcoming() {
         const container = document.getElementById('upcomingListContainer');
@@ -896,7 +959,6 @@
           return;
         }
 
-        // Group by date
         const grouped = {};
         filtered.forEach(a => {
           if (!grouped[a.date]) grouped[a.date] = [];
@@ -928,6 +990,7 @@
                             ${formatTime(a.time)} · ${a.duration || 60}m
                           </span>
                         </div>
+                        ${isMultiDay(a) ? `<div class="mb-2">${getMultiDayBadgeHtml(a)}</div>` : ''}
                         <div class="flex items-start gap-2.5">
                           <button type="button" data-action="toggle-complete" data-id="${a.id}" class="mt-0.5 text-slate-300 hover:text-emerald-600 transition shrink-0" title="Mark complete">
                             <i data-lucide="circle" class="w-5 h-5"></i>
@@ -972,7 +1035,7 @@
         });
 
         const monthPrefix = `${currentYear}-${pad2(currentMonth + 1)}`;
-        const yearPrefix = `${currentYear}-`;
+        const yearPrefix = `${currentYear}`;
 
         if (periodLabelEl) {
           periodLabelEl.textContent = summaryMode === 'month'
@@ -981,7 +1044,7 @@
         }
 
         const periodActs = activities.filter(a =>
-          summaryMode === 'month' ? a.date.startsWith(monthPrefix) : a.date.startsWith(yearPrefix)
+          overlapsPrefix(a, summaryMode === 'month' ? monthPrefix : yearPrefix)
         );
 
         const total = periodActs.length;
@@ -1046,20 +1109,21 @@
           }
         }
 
-        // Monthly Activity Trend Bar Chart (stacked by category for currentYear)
+        // Monthly Activity Trend Bar Chart
         const trendCanvas = document.getElementById('trendChart');
         if (trendChartInstance) {
           trendChartInstance.destroy();
           trendChartInstance = null;
         }
 
-        const yearActs = activities.filter(a => a.date.startsWith(yearPrefix));
         const datasets = CATEGORY_ORDER.map(cat => {
           const data = Array(12).fill(0);
-          yearActs.forEach(a => {
+          activities.forEach(a => {
             if ((a.category || 'Other') === cat) {
-              const mIdx = Number(a.date.split('-')[1]) - 1;
-              if (mIdx >= 0 && mIdx < 12) data[mIdx]++;
+              for (let m = 0; m < 12; m++) {
+                const mPrefix = `${currentYear}-${pad2(m + 1)}`;
+                if (overlapsPrefix(a, mPrefix)) data[m]++;
+              }
             }
           });
           return {
@@ -1115,7 +1179,9 @@
                   <p class="font-semibold text-slate-800">${escapeHtml(a.title)}</p>
                   ${a.notes ? `<p class="text-xs text-slate-400 truncate max-w-xs">${escapeHtml(a.notes)}</p>` : ''}
                 </td>
-                <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${formatShortDate(a.date)} · ${formatTime(a.time)}</td>
+                <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">
+                  ${isMultiDay(a) ? formatDateRangeShort(a) : formatShortDate(a.date)} · ${formatTime(a.time)}
+                </td>
                 <td class="py-3 px-4 whitespace-nowrap">${getCategoryBadgeHtml(a.category, 'md')}</td>
                 <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${a.duration || 60} min</td>
                 <td class="py-3 px-4 whitespace-nowrap text-right">
@@ -1135,10 +1201,19 @@
       // =========================================================
       // MODALS & CRUD ACTIONS
       // =========================================================
+      function syncClearEndDateVisibility() {
+        const endInput = document.getElementById('actEndDate');
+        const clearBtn = document.getElementById('clearEndDateBtn');
+        if (!endInput || !clearBtn) return;
+        clearBtn.classList.toggle('hidden', !endInput.value);
+      }
+
       function openActivityModal(activity = null) {
         const modal = document.getElementById('activityModal');
         const titleEl = document.getElementById('modalTitle');
         const form = document.getElementById('activityForm');
+        const startInput = document.getElementById('actDate');
+        const endInput = document.getElementById('actEndDate');
         if (!modal || !form) return;
 
         form.reset();
@@ -1147,16 +1222,21 @@
           titleEl.textContent = 'Edit Activity';
           document.getElementById('actId').value = activity.id;
           document.getElementById('actTitle').value = activity.title;
-          document.getElementById('actDate').value = activity.date;
+          startInput.value = activity.date;
+          endInput.min = activity.date;
+          endInput.value = (activity.endDate && activity.endDate > activity.date) ? activity.endDate : '';
           document.getElementById('actTime').value = activity.time || '09:00';
           document.getElementById('actDuration').value = activity.duration || 60;
           document.getElementById('actCategory').value = CATEGORY_META[activity.category] ? activity.category : 'Other';
           document.getElementById('actNotes').value = activity.notes || '';
           document.getElementById('actCompleted').checked = Boolean(activity.completed);
         } else {
+          const initialDate = selectedDate || TODAY_STR;
           titleEl.textContent = 'Add Activity';
           document.getElementById('actId').value = '';
-          document.getElementById('actDate').value = selectedDate || TODAY_STR;
+          startInput.value = initialDate;
+          endInput.min = initialDate;
+          endInput.value = '';
           document.getElementById('actTime').value = '09:00';
           document.getElementById('actDuration').value = 60;
           document.getElementById('actCategory').value = 'Meeting';
@@ -1164,6 +1244,7 @@
           document.getElementById('actCompleted').checked = false;
         }
 
+        syncClearEndDateVisibility();
         modal.classList.remove('hidden-modal');
         setTimeout(() => document.getElementById('actTitle')?.focus(), 50);
         refreshIcons();
@@ -1207,6 +1288,7 @@
         const id = document.getElementById('actId').value;
         const title = document.getElementById('actTitle').value.trim();
         const date = document.getElementById('actDate').value;
+        let endDate = document.getElementById('actEndDate').value || '';
         const time = document.getElementById('actTime').value || '09:00';
         const duration = parseInt(document.getElementById('actDuration').value, 10) || 60;
         const category = document.getElementById('actCategory').value || 'Other';
@@ -1214,15 +1296,19 @@
         const completed = document.getElementById('actCompleted').checked;
 
         if (!title || !date) return;
+        if (endDate && endDate < date) endDate = date;
+        if (endDate === date) endDate = '';
+
+        const payload = { title, date, endDate, time, duration, category, notes, completed };
 
         if (id) {
           const idx = activities.findIndex(a => a.id === id);
           if (idx !== -1) {
-            activities[idx] = { id, title, date, time, duration, category, notes, completed };
+            activities[idx] = { id, ...payload };
           }
         } else {
           const newId = 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-          activities.push({ id: newId, title, date, time, duration, category, notes, completed });
+          activities.push({ id: newId, ...payload });
         }
 
         selectedDate = date;
@@ -1328,6 +1414,28 @@
           currentMonth = m - 1;
           selectedDate = TODAY_STR;
           renderAll();
+        });
+
+        // Auto-sync Start Date & End Date in Modal
+        const startDateInput = document.getElementById('actDate');
+        const endDateInput = document.getElementById('actEndDate');
+        startDateInput?.addEventListener('change', () => {
+          if (endDateInput) {
+            endDateInput.min = startDateInput.value;
+            if (endDateInput.value && endDateInput.value < startDateInput.value) {
+              endDateInput.value = startDateInput.value;
+            }
+            syncClearEndDateVisibility();
+          }
+        });
+        endDateInput?.addEventListener('input', syncClearEndDateVisibility);
+        endDateInput?.addEventListener('change', syncClearEndDateVisibility);
+
+        document.getElementById('clearEndDateBtn')?.addEventListener('click', () => {
+          if (endDateInput) {
+            endDateInput.value = '';
+            syncClearEndDateVisibility();
+          }
         });
 
         // Upcoming filters
