@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gio — Calendar of Activities</title>
 
-  <!-- Tailwind CSS -->
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -18,6 +23,7 @@
             brand: {
               50: '#eef2ff',
               100: '#e0e7ff',
+              200: '#c7d2fe',
               500: '#6366f1',
               600: '#4f46e5',
               700: '#4338ca',
@@ -25,112 +31,95 @@
           }
         }
       }
-    }
+    };
   </script>
 
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-  <!-- Lucide Icons -->
+  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
   <style>
-    /* Custom subtle scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
+    /* Subtle scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Smooth view transitions */
-    .view-section {
-      animation: fadeIn 0.2s ease-out;
+    /* Smooth modal transitions */
+    .modal-backdrop {
+      transition: opacity 0.2s ease;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .modal-panel {
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
-
-    /* Toast animation */
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .toast-enter {
-      animation: slideUp 0.25s ease-out forwards;
+    /* Ensure hidden modals never intercept clicks */
+    .hidden-modal {
+      display: none !important;
+      pointer-events: none !important;
     }
   </style>
 </head>
 <body class="h-full font-sans text-slate-800 antialiased flex flex-col">
 
-  <!-- ================= TOP NAVIGATION BAR ================= -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION HEADER                                      -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 gap-4">
-        
-        <!-- Logo & Brand -->
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-500/30">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
             <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
           </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-none">Gio</h1>
-            <p class="text-[11px] text-slate-500 font-medium hidden sm:block mt-0.5">Activity Calendar & Tracker</p>
+          <div class="leading-tight">
+            <span class="text-lg font-bold tracking-tight text-slate-900">Gio</span>
+            <span class="hidden sm:block text-[11px] font-medium text-slate-500 -mt-0.5">Calendar of Activities</span>
           </div>
         </div>
 
-        <!-- View Switcher Tabs (Desktop) -->
-        <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl" aria-label="Main views">
-          <button data-view="calendar" class="nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-slate-900 shadow-sm">
+        <!-- Navigation Tabs (Desktop) -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60" aria-label="Main navigation">
+          <button type="button" data-nav="calendar" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-2">
             <i data-lucide="calendar" class="w-4 h-4"></i>
             Calendar
           </button>
-          <button data-view="upcoming" class="nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+          <button type="button" data-nav="upcoming" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-2">
             <i data-lucide="clock" class="w-4 h-4"></i>
             Upcoming
-            <span id="upcomingBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-brand-100 text-brand-700">0</span>
           </button>
-          <button data-view="summary" class="nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+          <button type="button" data-nav="summary" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-2">
             <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
             Summary
           </button>
         </nav>
 
-        <!-- Primary Action Button -->
+        <!-- Actions -->
         <div class="flex items-center gap-2">
-          <button id="btnAddActivity" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-sm font-medium shadow-sm shadow-brand-500/20 transition-all">
+          <button type="button" id="openClearAllBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 transition flex items-center gap-1.5" title="Clear all activities">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Clear All</span>
+          </button>
+          <button type="button" data-action="add-activity" class="px-3.5 sm:px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition flex items-center gap-1.5">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Add Activity</span>
-            <span class="sm:hidden">Add</span>
+            <span>Add Activity</span>
           </button>
         </div>
       </div>
 
-      <!-- View Switcher Tabs (Mobile) -->
-      <nav class="flex md:hidden items-center justify-around bg-slate-100 p-1 rounded-xl mb-3" aria-label="Mobile views">
-        <button data-view="calendar" class="nav-tab-mobile flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all bg-white text-slate-900 shadow-sm">
+      <!-- Navigation Tabs (Mobile) -->
+      <nav class="md:hidden flex items-center gap-1 pb-2.5 overflow-x-auto" aria-label="Mobile navigation">
+        <button type="button" data-nav="calendar" class="nav-tab flex-1 justify-center px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
           <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
           Calendar
         </button>
-        <button data-view="upcoming" class="nav-tab-mobile flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600">
+        <button type="button" data-nav="upcoming" class="nav-tab flex-1 justify-center px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
           <i data-lucide="clock" class="w-3.5 h-3.5"></i>
           Upcoming
         </button>
-        <button data-view="summary" class="nav-tab-mobile flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600">
+        <button type="button" data-nav="summary" class="nav-tab flex-1 justify-center px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
           <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
           Summary
         </button>
@@ -138,47 +127,39 @@
     </div>
   </header>
 
-  <!-- ================= MAIN CONTENT ================= -->
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT                                               -->
+  <!-- ========================================================= -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <!-- ========= VIEW 1: MONTHLY CALENDAR + DAILY AGENDA ========= -->
+    <!-- ===================== CALENDAR VIEW ===================== -->
     <section id="view-calendar" class="view-section">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
+
         <!-- Left: Monthly Calendar Card -->
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <!-- Calendar Header Controls -->
-          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <h2 id="calendarMonthLabel" class="text-lg sm:text-xl font-bold text-slate-900">December 2026</h2>
-              <button id="btnGoToday" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+          <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <h2 id="calendarMonthTitle" class="text-lg sm:text-xl font-bold text-slate-900">December 2026</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="todayBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 transition">
                 Today
               </button>
-            </div>
-            
-            <div class="flex items-center gap-1.5">
-              <button id="btnPrevMonth" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors" title="Previous Month">
-                <i data-lucide="chevron-left" class="w-5 h-5"></i>
-              </button>
-              <button id="btnNextMonth" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors" title="Next Month">
-                <i data-lucide="chevron-right" class="w-5 h-5"></i>
-              </button>
+              <div class="flex items-center rounded-lg border border-slate-200 bg-white overflow-hidden">
+                <button type="button" id="prevMonthBtn" class="p-1.5 hover:bg-slate-50 text-slate-600 transition" aria-label="Previous month">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="nextMonthBtn" class="p-1.5 hover:bg-slate-50 text-slate-600 border-l border-slate-200 transition" aria-label="Next month">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Category Legend -->
-          <div class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-slate-600">
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Meeting</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Work</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Personal</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Health</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Learning</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Other</span>
-          </div>
-
-          <!-- Day of Week Headers -->
-          <div class="grid grid-cols-7 border-b border-slate-100 bg-white text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <!-- Weekday Labels -->
+          <div class="grid grid-cols-7 border-b border-slate-100 bg-slate-50/60 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <div class="py-2.5">Sun</div>
             <div class="py-2.5">Mon</div>
             <div class="py-2.5">Tue</div>
@@ -188,255 +169,218 @@
             <div class="py-2.5">Sat</div>
           </div>
 
-          <!-- Calendar Days Grid (Populated via JS) -->
-          <div id="calendarGrid" class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100 bg-slate-50/30">
-            <!-- JS injects day cells here -->
+          <!-- Calendar Days Grid -->
+          <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Category Legend -->
+          <div class="px-4 sm:px-6 py-3 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>Meeting</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Work</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Personal</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Health</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Learning</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>Travel</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Other</span>
           </div>
         </div>
 
-        <!-- Right: Daily Agenda Side Panel -->
-        <div class="lg:col-span-4 space-y-6">
-          
-          <!-- Selected Day Agenda Card -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-start justify-between gap-2 bg-slate-50/50">
+        <!-- Right: Daily Agenda Cards + Upcoming Next Mini-Cards -->
+        <aside class="lg:col-span-4 space-y-5">
+
+          <!-- Daily Agenda Card Container -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
               <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-brand-600" id="agendaDayBadge">Today</p>
-                <h3 id="agendaDateTitle" class="text-lg font-bold text-slate-900 mt-0.5">Tue, Dec 29, 2026</h3>
-                <p id="agendaCountText" class="text-xs text-slate-500 mt-0.5">0 activities scheduled</p>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Daily Agenda</p>
+                <h3 id="selectedDateHeading" class="text-base font-bold text-slate-900 mt-0.5">Tuesday, Dec 29, 2026</h3>
+                <p id="selectedDateCount" class="text-xs text-slate-500 mt-0.5">0 activities scheduled</p>
               </div>
-              <button id="btnAddForDay" class="p-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 transition-colors" title="Add activity for this day">
-                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+              <button type="button" data-action="add-activity" class="p-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200/70 transition shrink-0" title="Add activity for this date">
+                <i data-lucide="plus" class="w-4 h-4"></i>
               </button>
             </div>
-
-            <div id="agendaList" class="p-4 space-y-3 max-h-[460px] overflow-y-auto">
-              <!-- JS injects selected day activities here -->
+            <div id="dailyAgendaList" class="p-4 space-y-3.5 max-h-[420px] overflow-y-auto bg-slate-50/40">
+              <!-- Populated dynamically with elevated cards by JS -->
             </div>
           </div>
 
-          <!-- Mini Upcoming Meetings Widget -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <!-- Upcoming Next Compact Panel -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <i data-lucide="video" class="w-4 h-4 text-indigo-600"></i>
-                <h3 class="text-sm font-bold text-slate-900">Next Meetings</h3>
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-brand-600 flex items-center justify-center">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Upcoming Next</h3>
+                  <p class="text-[11px] text-slate-500">Next pending activities</p>
+                </div>
               </div>
-              <button onclick="switchView('upcoming')" class="text-xs font-semibold text-brand-600 hover:text-brand-700">View all</button>
+              <button type="button" data-action="goto-upcoming" class="text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1 transition">
+                View all
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            <div id="miniMeetingsList" class="p-4 space-y-2.5">
-              <!-- JS injects top 3 upcoming meetings -->
+            <div id="upcomingNextList" class="p-3.5 space-y-2.5 bg-slate-50/40">
+              <!-- Populated dynamically with mini-cards by JS -->
             </div>
           </div>
 
-        </div>
+        </aside>
+
       </div>
     </section>
 
-    <!-- ========= VIEW 2: UPCOMING MEETINGS & ACTIVITIES ========= -->
+    <!-- ===================== UPCOMING VIEW ===================== -->
     <section id="view-upcoming" class="view-section hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Upcoming Schedule</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Stay ahead of your scheduled meetings and pending activities.</p>
-        </div>
-
-        <!-- Filters -->
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="upcomingCategoryFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-            <option value="ALL">All Categories</option>
-            <option value="Meeting">Meetings</option>
-            <option value="Work">Work</option>
-            <option value="Personal">Personal</option>
-            <option value="Health">Health</option>
-            <option value="Learning">Learning</option>
-            <option value="Other">Other</option>
-          </select>
-          <select id="upcomingPriorityFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-            <option value="ALL">All Priorities</option>
-            <option value="High">High Priority</option>
-            <option value="Medium">Medium Priority</option>
-            <option value="Low">Low Priority</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Upcoming Meetings Highlight Grid -->
-      <div class="mb-8">
-        <div class="flex items-center gap-2 mb-3">
-          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">Upcoming Meetings</h3>
-        </div>
-        <div id="upcomingMeetingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- JS injects meeting cards -->
-        </div>
-      </div>
-
-      <!-- All Other Pending Activities List -->
-      <div>
-        <div class="flex items-center gap-2 mb-3">
-          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">Pending Activities</h3>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div id="upcomingActivitiesList" class="divide-y divide-slate-100">
-            <!-- JS injects pending activity rows -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========= VIEW 3: ANALYTICS & SUMMARY (MONTH / YEAR) ========= -->
-    <section id="view-summary" class="view-section hidden">
-      
-      <!-- Summary Header & Period Toggle -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Activity Summary & Analytics</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Track your completed activities, productivity rate, and category distribution.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <!-- Month / Year Toggle -->
-          <div class="inline-flex bg-slate-200/70 p-1 rounded-xl">
-            <button id="btnToggleMonth" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm">
-              Month
-            </button>
-            <button id="btnToggleYear" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-              Year
-            </button>
-          </div>
-
-          <!-- Period Navigator -->
-          <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
-            <button id="btnSummaryPrev" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <span id="summaryPeriodLabel" class="px-3 text-sm font-bold text-slate-800 min-w-[125px] text-center">December 2026</span>
-            <button id="btnSummaryNext" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <!-- Total Activities -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Activities</p>
-            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <i data-lucide="layers" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <p id="kpiTotal" class="text-3xl font-bold text-slate-900 mt-3">0</p>
-          <p id="kpiTotalSub" class="text-xs text-slate-500 mt-1">In selected period</p>
-        </div>
-
-        <!-- Completed -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Completed</p>
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <p id="kpiCompleted" class="text-3xl font-bold text-emerald-600 mt-3">0</p>
-          <p class="text-xs text-slate-500 mt-1">Finished tasks & meetings</p>
-        </div>
-
-        <!-- Pending / Upcoming -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending</p>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="hourglass" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <p id="kpiPending" class="text-3xl font-bold text-amber-600 mt-3">0</p>
-          <p class="text-xs text-slate-500 mt-1">Remaining to do</p>
-        </div>
-
-        <!-- Completion Rate -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Completion Rate</p>
-            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <i data-lucide="trending-up" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <p id="kpiRate" class="text-3xl font-bold text-slate-900 mt-3">0%</p>
-          <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
-            <div id="kpiRateBar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Charts Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
-        
-        <!-- Category Breakdown Chart -->
-        <div id="categoryChartContainer" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h3 class="text-base font-bold text-slate-900">Category Breakdown</h3>
-              <p class="text-xs text-slate-500">Distribution of all activities</p>
-            </div>
-          </div>
-          <div class="relative h-64 flex items-center justify-center">
-            <canvas id="categoryChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Trend Chart (Yearly Monthly Trend / Monthly Category Bar) -->
-        <div id="trendChartContainer" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h3 id="trendChartTitle" class="text-base font-bold text-slate-900">Completed vs Pending by Category</h3>
-              <p id="trendChartSubtitle" class="text-xs text-slate-500">Status breakdown for the selected month</p>
-            </div>
-          </div>
-          <div class="relative h-64 w-full">
-            <canvas id="trendChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Completed Activities History List -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Completed Activity History</h3>
-            <p class="text-xs text-slate-500 mt-0.5">All activities completed in this period.</p>
+            <h2 class="text-lg font-bold text-slate-900">Upcoming Activities</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pending activities grouped chronologically by date.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <input type="text" id="historySearch" placeholder="Search history..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 w-full sm:w-48" />
-            <select id="historyCategoryFilter" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-              <option value="ALL">All</option>
+
+          <!-- Search & Category Filter -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:w-56">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="upcomingSearchInput" type="text" placeholder="Search activities..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+            </div>
+            <select id="upcomingCategoryFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+              <option value="ALL">All Categories</option>
               <option value="Meeting">Meeting</option>
               <option value="Work">Work</option>
               <option value="Personal">Personal</option>
               <option value="Health">Health</option>
               <option value="Learning">Learning</option>
+              <option value="Travel">Travel</option>
               <option value="Other">Other</option>
             </select>
           </div>
         </div>
 
+        <div id="upcomingListContainer" class="p-5 space-y-6 bg-slate-50/40">
+          <!-- Populated dynamically with grouped cards by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SUMMARY VIEW ====================== -->
+    <section id="view-summary" class="view-section hidden space-y-6">
+      <!-- Summary Header & Period Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Activity Summary</h2>
+          <p id="summaryPeriodLabel" class="text-xs text-slate-500 mt-0.5">Insights for December 2026</p>
+        </div>
+        <div class="inline-flex items-center bg-white border border-slate-200 p-1 rounded-xl shadow-sm self-start">
+          <button type="button" data-summary-mode="month" class="summary-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition">
+            This Month
+          </button>
+          <button type="button" data-summary-mode="year" class="summary-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition">
+            This Year
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Total Activities</span>
+            <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiTotal" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Completed</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiCompleted" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Completion Rate</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiRate" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0%</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Total Hours</span>
+            <span class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center"><i data-lucide="hourglass" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiHours" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0.0h</p>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Category Breakdown Doughnut -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-sm font-bold text-slate-900">Category Breakdown</h3>
+            <p class="text-xs text-slate-500">Distribution of activities by category</p>
+          </div>
+          <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+            <canvas id="categoryChart"></canvas>
+            <div id="categoryChartEmpty" class="hidden text-center text-xs text-slate-400">
+              <i data-lucide="pie-chart" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+              No activities for this period yet.
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Activity Trend Bar -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-sm font-bold text-slate-900">Monthly Activity Trend</h3>
+            <p class="text-xs text-slate-500">Stacked by category across the selected year</p>
+          </div>
+          <div class="relative flex-1 min-h-[240px]">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completed Activity History Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Completed Activity History</h3>
+            <p class="text-xs text-slate-500">Activities marked as done within this period</p>
+          </div>
+          <select id="historyCategoryFilter" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+            <option value="ALL">All Categories</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Health">Health</option>
+            <option value="Learning">Learning</option>
+            <option value="Travel">Travel</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-4 sm:px-5">Activity</th>
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50/70 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Activity</th>
+                <th class="py-3 px-4">Date &amp; Time</th>
                 <th class="py-3 px-4">Category</th>
-                <th class="py-3 px-4">Date & Time</th>
-                <th class="py-3 px-4">Priority</th>
+                <th class="py-3 px-4">Duration</th>
                 <th class="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
-              <!-- JS injects rows -->
+            <tbody id="historyTableBody" class="divide-y divide-slate-100">
+              <!-- Populated dynamically by JS -->
             </tbody>
           </table>
         </div>
@@ -445,90 +389,72 @@
 
   </main>
 
-  <!-- ================= ADD / EDIT ACTIVITY MODAL ================= -->
-  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
-      
-      <!-- Modal Header -->
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Add New Activity</h3>
-        <button id="btnCloseModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors">
+  <!-- ========================================================= -->
+  <!-- ADD / EDIT ACTIVITY MODAL                                  -->
+  <!-- ========================================================= -->
+  <div id="activityModal" class="hidden-modal fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="activityModalBackdrop" class="modal-backdrop absolute inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+    <div class="modal-panel relative z-10 w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900">Add Activity</h3>
+        <button type="button" id="closeActivityModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition" aria-label="Close modal">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Modal Form -->
       <form id="activityForm" class="p-6 space-y-4">
         <input type="hidden" id="actId" />
 
-        <!-- Title -->
         <div>
-          <label for="actTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Title *</label>
-          <input type="text" id="actTitle" required placeholder="e.g., Q4 Strategy Sync" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+          <label for="actTitle" class="block text-xs font-semibold text-slate-700 mb-1.5">Title <span class="text-rose-500">*</span></label>
+          <input id="actTitle" type="text" required placeholder="e.g., Flight to Manila, Team Sync, Gym..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
         </div>
 
-        <!-- Date & Time -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="actDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Date *</label>
-            <input type="date" id="actDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+            <label for="actDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Date <span class="text-rose-500">*</span></label>
+            <input id="actDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
           </div>
           <div>
-            <label for="actTime" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Time *</label>
-            <input type="time" id="actTime" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+            <label for="actTime" class="block text-xs font-semibold text-slate-700 mb-1.5">Time <span class="text-rose-500">*</span></label>
+            <input id="actTime" type="time" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
           </div>
         </div>
 
-        <!-- Category & Priority -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="actCategory" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Category</label>
+            <label for="actDuration" class="block text-xs font-semibold text-slate-700 mb-1.5">Duration (minutes)</label>
+            <input id="actDuration" type="number" min="5" max="1440" step="5" value="60" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+          </div>
+          <div>
+            <label for="actCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
             <select id="actCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
               <option value="Meeting">Meeting</option>
               <option value="Work">Work</option>
               <option value="Personal">Personal</option>
               <option value="Health">Health</option>
               <option value="Learning">Learning</option>
+              <option value="Travel">Travel</option>
               <option value="Other">Other</option>
             </select>
           </div>
-          <div>
-            <label for="actPriority" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Priority</label>
-            <select id="actPriority" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-              <option value="Low">Low</option>
-              <option value="Medium" selected>Medium</option>
-              <option value="High">High</option>
-            </select>
-          </div>
         </div>
 
-        <!-- Status -->
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Status</label>
-          <div class="flex items-center gap-3">
-            <label class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 flex-1">
-              <input type="radio" name="actStatus" value="pending" checked class="text-brand-600 focus:ring-brand-500" />
-              <span class="text-sm font-medium text-slate-700">Pending</span>
-            </label>
-            <label class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 flex-1">
-              <input type="radio" name="actStatus" value="completed" class="text-emerald-600 focus:ring-emerald-500" />
-              <span class="text-sm font-medium text-slate-700">Completed</span>
-            </label>
-          </div>
+          <label for="actNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Notes</label>
+          <textarea id="actNotes" rows="3" placeholder="Optional details, location, links..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-none"></textarea>
         </div>
 
-        <!-- Notes -->
-        <div>
-          <label for="actNotes" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Notes / Description</label>
-          <textarea id="actNotes" rows="3" placeholder="Add meeting link, agenda items, or details..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-none"></textarea>
-        </div>
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none pt-1">
+          <input id="actCompleted" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+          <span class="text-sm font-medium text-slate-700">Mark as completed</span>
+        </label>
 
-        <!-- Modal Actions -->
-        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
-          <button type="button" id="btnCancelModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" id="cancelActivityBtn" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">
             Cancel
           </button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          <button type="submit" id="saveActivityBtn" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 transition">
             Save Activity
           </button>
         </div>
@@ -536,987 +462,939 @@
     </div>
   </div>
 
-  <!-- ================= TOAST NOTIFICATION CONTAINER ================= -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- ========================================================= -->
+  <!-- CLEAR ALL CONFIRMATION MODAL                               -->
+  <!-- ========================================================= -->
+  <div id="clearAllModal" class="hidden-modal fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="clearAllTitle">
+    <div id="clearAllBackdrop" class="modal-backdrop absolute inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+    <div class="modal-panel relative z-10 w-full max-w-sm bg-white rounded-2xl shadow-xl border border-slate-200 p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="clearAllTitle" class="text-base font-bold text-slate-900">Clear All Activities?</h3>
+      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+        This will permanently delete all activities stored in Gio on this device. You cannot undo this action.
+      </p>
+      <div class="mt-6 flex items-center justify-center gap-2.5">
+        <button type="button" id="cancelClearAllBtn" class="flex-1 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">
+          Cancel
+        </button>
+        <button type="button" id="confirmClearAllBtn" class="flex-1 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+          Clear All
+        </button>
+      </div>
+    </div>
+  </div>
 
-  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <!-- ========================================================= -->
+  <!-- UNDO TOAST NOTIFICATION                                    -->
+  <!-- ========================================================= -->
+  <div id="undoToast" class="hidden-modal fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-4 text-sm">
+    <span id="undoToastMsg" class="font-medium">Activity deleted.</span>
+    <button type="button" id="undoDeleteBtn" class="px-3 py-1 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition">
+      Undo
+    </button>
+    <button type="button" id="dismissToastBtn" class="text-slate-400 hover:text-white transition" aria-label="Dismiss">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION SCRIPT                                         -->
+  <!-- ========================================================= -->
   <script>
-    // =========================================================================
-    // CONSTANTS & CONFIGURATION
-    // =========================================================================
-    const STORAGE_KEY = 'gio_activities_v1';
-    // Fixed reference "Today" as Dec 29, 2026 per specification
-    const TODAY_STR = '2026-12-29';
+    (function () {
+      'use strict';
 
-    const MONTH_NAMES = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const STORAGE_KEY = 'gio_activities_clean_v1';
 
-    const CATEGORY_META = {
-      Meeting:  { dot: 'bg-indigo-500',  badge: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',  hex: '#6366f1' },
-      Work:     { dot: 'bg-blue-500',    badge: 'bg-blue-50 text-blue-700 border-blue-200/70',        hex: '#3b82f6' },
-      Personal: { dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/70', hex: '#10b981' },
-      Health:   { dot: 'bg-rose-500',    badge: 'bg-rose-50 text-rose-700 border-rose-200/70',        hex: '#f43f5e' },
-      Learning: { dot: 'bg-amber-500',   badge: 'bg-amber-50 text-amber-700 border-amber-200/70',     hex: '#f59e0b' },
-      Other:    { dot: 'bg-slate-400',   badge: 'bg-slate-100 text-slate-700 border-slate-200',       hex: '#94a3b8' },
-    };
+      // Default "today" anchored to Dec 29, 2026
+      const TODAY_STR = '2026-12-29';
 
-    const PRIORITY_META = {
-      High:   'bg-rose-50 text-rose-700 border-rose-200/70',
-      Medium: 'bg-amber-50 text-amber-700 border-amber-200/70',
-      Low:    'bg-slate-100 text-slate-600 border-slate-200',
-    };
+      const CATEGORY_META = {
+        Meeting:  { dot: 'bg-indigo-500',  stripe: 'bg-indigo-500',  badge: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',   hex: '#6366f1', icon: 'video' },
+        Work:     { dot: 'bg-blue-500',    stripe: 'bg-blue-500',    badge: 'bg-blue-50 text-blue-700 border-blue-200/70',         hex: '#3b82f6', icon: 'briefcase' },
+        Personal: { dot: 'bg-emerald-500', stripe: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/70', hex: '#10b981', icon: 'user' },
+        Health:   { dot: 'bg-rose-500',    stripe: 'bg-rose-500',    badge: 'bg-rose-50 text-rose-700 border-rose-200/70',         hex: '#f43f5e', icon: 'heart-pulse' },
+        Learning: { dot: 'bg-amber-500',   stripe: 'bg-amber-500',   badge: 'bg-amber-50 text-amber-700 border-amber-200/70',      hex: '#f59e0b', icon: 'book-open' },
+        Travel:   { dot: 'bg-teal-500',    stripe: 'bg-teal-500',    badge: 'bg-teal-50 text-teal-700 border-teal-200/70',         hex: '#0d9488', icon: 'plane' },
+        Other:    { dot: 'bg-slate-400',   stripe: 'bg-slate-400',   badge: 'bg-slate-100 text-slate-700 border-slate-200',        hex: '#94a3b8', icon: 'tag' },
+      };
 
-    // =========================================================================
-    // APPLICATION STATE
-    // =========================================================================
-    let activities = [];
-    let currentView = 'calendar';
-    let calYear = 2026;
-    let calMonth = 11; // 0-indexed (11 = December)
-    let selectedDate = TODAY_STR;
+      const CATEGORY_ORDER = Object.keys(CATEGORY_META);
+      const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-    // Summary View state
-    let summaryMode = 'month'; // 'month' | 'year'
-    let summaryYear = 2026;
-    let summaryMonth = 11; // December
+      // App State
+      let activities = [];
+      let activeView = 'calendar';
+      let currentYear = 2026;
+      let currentMonth = 11; // 0-indexed (11 = December)
+      let selectedDate = TODAY_STR;
+      let summaryMode = 'month';
+      let lastDeleted = null;
+      let toastTimer = null;
 
-    // Chart.js instances
-    let categoryChartInstance = null;
-    let trendChartInstance = null;
+      // Chart instances
+      let categoryChartInstance = null;
+      let trendChartInstance = null;
 
-    // Undo deleted item cache
-    let lastDeleted = null;
+      // Safe Lucide icon refresh helper
+      function refreshIcons() {
+        try {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (err) {
+          console.warn('Lucide icon render skipped:', err);
+        }
+      }
 
-    // =========================================================================
-    // SAMPLE DATA (Pre-populated on first load)
-    // =========================================================================
-    function getSeedData() {
-      return [
-        // TODAY: Dec 29, 2026
-        { id: 'act-1', title: 'Morning Standup & Year-End Sync', date: '2026-12-29', time: '09:30', category: 'Meeting', priority: 'High', status: 'completed', notes: 'Reviewed sprint velocity and remaining Q4 deliverables with engineering team.' },
-        { id: 'act-2', title: 'Finalize 2027 Product Roadmap Deck', date: '2026-12-29', time: '14:00', category: 'Work', priority: 'High', status: 'pending', notes: 'Include Q1 OKRs, resource estimates, and milestone timeline.' },
-        { id: 'act-3', title: 'Client Renewal Call — Acme Corp', date: '2026-12-29', time: '16:00', category: 'Meeting', priority: 'High', status: 'pending', notes: 'Discuss annual contract renewal and new analytics add-on.' },
-        { id: 'act-4', title: 'Evening 5K Run', date: '2026-12-29', time: '18:30', category: 'Health', priority: 'Medium', status: 'pending', notes: 'Outdoor track session before dinner.' },
+      // Escape HTML to prevent XSS in user-entered titles/notes
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-        // UPCOMING (Dec 30 - Jan 2027)
-        { id: 'act-5', title: 'Design System Review Meeting', date: '2026-12-30', time: '10:00', category: 'Meeting', priority: 'Medium', status: 'pending', notes: 'Align on updated Tailwind tokens and icon standards.' },
-        { id: 'act-6', title: 'Year-End Expense Reports', date: '2026-12-30', time: '15:00', category: 'Work', priority: 'High', status: 'pending', notes: 'Submit all receipts for December reimbursement.' },
-        { id: 'act-7', title: 'Grocery Shopping for New Year Dinner', date: '2026-12-31', time: '11:00', category: 'Personal', priority: 'Low', status: 'pending', notes: 'Pick up fresh ingredients and sparkling drinks.' },
-        { id: 'act-8', title: 'Team Holiday Check-in', date: '2026-12-31', time: '14:00', category: 'Meeting', priority: 'Low', status: 'pending', notes: 'Quick wrap-up call before New Year break.' },
-        { id: 'act-9', title: 'New Year Goal Setting Session', date: '2027-01-02', time: '10:00', category: 'Personal', priority: 'Medium', status: 'pending', notes: 'Outline personal, health, and career milestones for 2027.' },
-        { id: 'act-10', title: 'Kickoff Strategy Meeting 2027', date: '2027-01-04', time: '09:00', category: 'Meeting', priority: 'High', status: 'pending', notes: 'All-hands meeting to launch Q1 initiatives.' },
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
 
-        // EARLIER DECEMBER 2026
-        { id: 'act-11', title: 'Monthly Architecture Sync', date: '2026-12-03', time: '11:00', category: 'Meeting', priority: 'High', status: 'completed', notes: 'Discussed caching layer improvements and database indexing.' },
-        { id: 'act-12', title: 'Complete TypeScript Deep Dive Course', date: '2026-12-05', time: '14:00', category: 'Learning', priority: 'Medium', status: 'completed', notes: 'Finished modules 4 through 6 on generics and utility types.' },
-        { id: 'act-13', title: 'Dentist Routine Checkup', date: '2026-12-08', time: '10:30', category: 'Health', priority: 'Medium', status: 'completed', notes: 'All clear, next visit scheduled in 6 months.' },
-        { id: 'act-14', title: 'Q4 Security Audit Sign-off', date: '2026-12-11', time: '15:30', category: 'Work', priority: 'High', status: 'completed', notes: 'Resolved minor findings and published audit report.' },
-        { id: 'act-15', title: '1-on-1 with Manager', date: '2026-12-15', time: '13:30', category: 'Meeting', priority: 'Medium', status: 'completed', notes: 'Performance review prep and growth plan discussion.' },
-        { id: 'act-16', title: 'Holiday Gift Shopping', date: '2026-12-18', time: '17:00', category: 'Personal', priority: 'Low', status: 'completed', notes: 'Picked up gifts for family and friends.' },
-        { id: 'act-17', title: 'Database Migration Dry Run', date: '2026-12-21', time: '16:00', category: 'Work', priority: 'High', status: 'completed', notes: 'Migration succeeded with zero downtime in staging.' },
-        { id: 'act-18', title: 'Morning Yoga Flow', date: '2026-12-22', time: '07:30', category: 'Health', priority: 'Low', status: 'completed', notes: '45-minute mobility session.' },
-        { id: 'act-19', title: 'Christmas Family Dinner', date: '2026-12-25', time: '18:00', category: 'Personal', priority: 'High', status: 'completed', notes: 'Hosted dinner at home.' },
-        { id: 'act-20', title: 'Read "Designing Data-Intensive Apps"', date: '2026-12-27', time: '15:00', category: 'Learning', priority: 'Low', status: 'completed', notes: 'Completed Chapter 7 on Transactions.' },
+      function formatDisplayDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      }
 
-        // EARLIER MONTHS IN 2026 (For rich Yearly Analytics Trend)
-        { id: 'act-21', title: 'Annual Kickoff Workshop', date: '2026-01-12', time: '09:00', category: 'Meeting', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-22', title: 'Health Screening', date: '2026-01-20', time: '08:00', category: 'Health', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-23', title: 'Q1 Feature Spec', date: '2026-02-09', time: '11:00', category: 'Work', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-24', title: 'Cloud Certification Prep', date: '2026-02-18', time: '19:00', category: 'Learning', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-25', title: 'Q1 Business Review', date: '2026-03-14', time: '14:00', category: 'Meeting', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-26', title: 'Spring Marathon Training', date: '2026-03-22', time: '06:30', category: 'Health', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-27', title: 'Tax Filing Deadline', date: '2026-04-10', time: '10:00', category: 'Personal', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-28', title: 'API Performance Optimization', date: '2026-04-21', time: '13:00', category: 'Work', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-29', title: 'Frontend Conference Talk', date: '2026-05-15', time: '16:00', category: 'Learning', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-30', title: 'Team Offsite Planning', date: '2026-05-24', time: '11:00', category: 'Meeting', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-31', title: 'Mid-Year Review Sync', date: '2026-06-18', time: '10:00', category: 'Meeting', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-32', title: 'Summer Vacation Trip', date: '2026-07-08', time: '08:00', category: 'Personal', priority: 'Low', status: 'completed', notes: '' },
-        { id: 'act-33', title: 'Infrastructure Cost Audit', date: '2026-07-22', time: '14:00', category: 'Work', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-34', title: 'UX Research Interviews', date: '2026-08-11', time: '10:00', category: 'Meeting', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-35', title: 'Strength Training Milestone', date: '2026-08-25', time: '18:00', category: 'Health', priority: 'Low', status: 'completed', notes: '' },
-        { id: 'act-36', title: 'Q3 Release Launch', date: '2026-09-16', time: '09:00', category: 'Work', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-37', title: 'AI Prompt Engineering Workshop', date: '2026-09-24', time: '15:00', category: 'Learning', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-38', title: 'Stakeholder Alignment Meeting', date: '2026-10-08', time: '13:00', category: 'Meeting', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-39', title: 'Home Workspace Upgrade', date: '2026-10-19', time: '16:00', category: 'Personal', priority: 'Low', status: 'completed', notes: '' },
-        { id: 'act-40', title: 'Annual Performance Self-Review', date: '2026-11-12', time: '11:00', category: 'Work', priority: 'High', status: 'completed', notes: '' },
-        { id: 'act-41', title: 'Autumn Health Check', date: '2026-11-20', time: '09:30', category: 'Health', priority: 'Medium', status: 'completed', notes: '' },
-        { id: 'act-42', title: 'Q4 Budget Finalization', date: '2026-11-27', time: '14:30', category: 'Meeting', priority: 'High', status: 'pending', notes: 'Follow up with finance on leftover budget.' },
-      ];
-    }
+      function formatShortDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
 
-    // =========================================================================
-    // STORAGE & HELPERS
-    // =========================================================================
-    function loadActivities() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
+      function formatCompactDate(dateStr) {
+        if (dateStr === TODAY_STR) return 'Today';
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function formatTime(timeStr) {
+        if (!timeStr) return '';
+        const [h, m] = timeStr.split(':').map(Number);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const hour12 = h % 12 || 12;
+        return `${hour12}:${pad2(m)} ${ampm}`;
+      }
+
+      // Storage helpers
+      function loadActivities() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            activities = parsed;
-            return;
-          }
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error('Failed to load activities:', err);
+          return [];
         }
-      } catch (e) {
-        console.warn('Could not load from localStorage:', e);
-      }
-      activities = getSeedData();
-      saveActivities();
-    }
-
-    function saveActivities() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
-      } catch (e) {
-        console.warn('Could not save to localStorage:', e);
-      }
-    }
-
-    function formatDateReadable(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    function formatTime12h(timeStr) {
-      if (!timeStr) return '';
-      const [hStr, mStr] = timeStr.split(':');
-      let h = parseInt(hStr, 10);
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12 || 12;
-      return `${h}:${mStr} ${ampm}`;
-    }
-
-    function toDateStr(year, monthIndex, day) {
-      return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
-    }
-
-    function sortByDateTime(list) {
-      return [...list].sort((a, b) => {
-        if (a.date !== b.date) return a.date.localeCompare(b.date);
-        return (a.time || '').localeCompare(b.time || '');
-      });
-    }
-
-    // =========================================================================
-    // TOAST NOTIFICATION (With Undo Support)
-    // =========================================================================
-    function showToast(message, type = 'info', undoCallback = null) {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      toast.className = 'toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ' +
-        (type === 'success' ? 'bg-slate-900 text-white border-slate-800' : 'bg-white text-slate-800 border-slate-200');
-
-      const msgSpan = document.createElement('span');
-      msgSpan.textContent = message;
-      toast.appendChild(msgSpan);
-
-      if (undoCallback) {
-        const undoBtn = document.createElement('button');
-        undoBtn.className = 'ml-1 px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors';
-        undoBtn.textContent = 'Undo';
-        undoBtn.onclick = () => {
-          undoCallback();
-          toast.remove();
-        };
-        toast.appendChild(undoBtn);
       }
 
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        toast.style.transition = 'all 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, undoCallback ? 5000 : 3000);
-    }
-
-    // =========================================================================
-    // NAVIGATION & VIEW SWITCHING
-    // =========================================================================
-    function switchView(viewName) {
-      currentView = viewName;
-
-      // Toggle sections
-      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
-      document.getElementById(`view-${viewName}`).classList.remove('hidden');
-
-      // Update desktop tabs
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.view === viewName;
-        btn.className = 'nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-all ' +
-          (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
-      });
-
-      // Update mobile tabs
-      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
-        const active = btn.dataset.view === viewName;
-        btn.className = 'nav-tab-mobile flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all ' +
-          (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
-      });
-
-      renderAll();
-    }
-
-    // =========================================================================
-    // CORE CRUD ACTIONS
-    // =========================================================================
-    function toggleStatus(id) {
-      const act = activities.find(a => a.id === id);
-      if (!act) return;
-      act.status = act.status === 'completed' ? 'pending' : 'completed';
-      saveActivities();
-      showToast(act.status === 'completed' ? 'Marked as completed!' : 'Marked as pending.', 'success');
-      renderAll();
-    }
-
-    function deleteActivity(id) {
-      const idx = activities.findIndex(a => a.id === id);
-      if (idx === -1) return;
-      lastDeleted = { item: activities[idx], index: idx };
-      activities.splice(idx, 1);
-      saveActivities();
-      renderAll();
-
-      showToast(`Deleted "${lastDeleted.item.title}"`, 'info', () => {
-        if (lastDeleted) {
-          activities.splice(lastDeleted.index, 0, lastDeleted.item);
-          saveActivities();
-          lastDeleted = null;
-          renderAll();
-          showToast('Activity restored!', 'success');
+      function saveActivities() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
+        } catch (err) {
+          console.error('Failed to save activities:', err);
         }
-      });
-    }
-
-    function openModal(editId = null, prefillDate = null) {
-      const modal = document.getElementById('activityModal');
-      const form = document.getElementById('activityForm');
-      form.reset();
-
-      if (editId) {
-        const act = activities.find(a => a.id === editId);
-        if (!act) return;
-        document.getElementById('modalTitle').textContent = 'Edit Activity';
-        document.getElementById('actId').value = act.id;
-        document.getElementById('actTitle').value = act.title;
-        document.getElementById('actDate').value = act.date;
-        document.getElementById('actTime').value = act.time || '09:00';
-        document.getElementById('actCategory').value = act.category;
-        document.getElementById('actPriority').value = act.priority;
-        document.getElementById('actNotes').value = act.notes || '';
-        const radio = document.querySelector(`input[name="actStatus"][value="${act.status}"]`);
-        if (radio) radio.checked = true;
-      } else {
-        document.getElementById('modalTitle').textContent = 'Add New Activity';
-        document.getElementById('actId').value = '';
-        document.getElementById('actDate').value = prefillDate || selectedDate || TODAY_STR;
-        document.getElementById('actTime').value = '10:00';
-        document.getElementById('actCategory').value = 'Meeting';
-        document.getElementById('actPriority').value = 'Medium';
-        document.querySelector('input[name="actStatus"][value="pending"]').checked = true;
       }
 
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('actTitle').focus();
-    }
+      function getCategoryBadgeHtml(category, size = 'sm') {
+        const meta = CATEGORY_META[category] || CATEGORY_META.Other;
+        const iconSize = size === 'sm' ? 'w-3 h-3' : 'w-3.5 h-3.5';
+        const textClass = size === 'sm' ? 'text-[10px] px-2 py-0.5' : 'text-[11px] px-2.5 py-0.5';
+        return `<span class="rounded-full font-semibold border ${meta.badge} ${textClass} inline-flex items-center gap-1"><i data-lucide="${meta.icon}" class="${iconSize}"></i>${escapeHtml(category)}</span>`;
+      }
 
-    function closeModal() {
-      const modal = document.getElementById('activityModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // =========================================================================
-    // RENDER: GLOBAL BADGES
-    // =========================================================================
-    function updateHeaderBadge() {
-      const upcomingCount = activities.filter(a => a.status === 'pending' && a.date >= TODAY_STR).length;
-      document.getElementById('upcomingBadge').textContent = upcomingCount;
-    }
-
-    // =========================================================================
-    // RENDER: CALENDAR VIEW
-    // =========================================================================
-    function renderCalendar() {
-      document.getElementById('calendarMonthLabel').textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
-
-      const firstDayOfMonth = new Date(calYear, calMonth, 1).getDay();
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const daysInPrevMonth = new Date(calYear, calMonth, 0).getDate();
-
-      const totalCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
-
-      // Map activities by date string for O(1) lookup
-      const byDate = {};
-      activities.forEach(a => {
-        if (!byDate[a.date]) byDate[a.date] = [];
-        byDate[a.date].push(a);
-      });
-
-      for (let i = 0; i < totalCells; i++) {
-        let dayNum, cellYear = calYear, cellMonth = calMonth, isCurrentMonth = true;
-
-        if (i < firstDayOfMonth) {
-          dayNum = daysInPrevMonth - firstDayOfMonth + i + 1;
-          cellMonth = calMonth - 1;
-          if (cellMonth < 0) { cellMonth = 11; cellYear--; }
-          isCurrentMonth = false;
-        } else if (i >= firstDayOfMonth + daysInMonth) {
-          dayNum = i - (firstDayOfMonth + daysInMonth) + 1;
-          cellMonth = calMonth + 1;
-          if (cellMonth > 11) { cellMonth = 0; cellYear++; }
-          isCurrentMonth = false;
-        } else {
-          dayNum = i - firstDayOfMonth + 1;
+      function getStatusPillHtml(completed) {
+        if (completed) {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Completed</span>`;
         }
-
-        const dateStr = toDateStr(cellYear, cellMonth, dayNum);
-        const isToday = dateStr === TODAY_STR;
-        const isSelected = dateStr === selectedDate;
-        const dayActs = sortByDateTime(byDate[dateStr] || []);
-
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `min-h-[82px] sm:min-h-[96px] p-1.5 sm:p-2 text-left flex flex-col justify-between transition-colors relative focus:outline-none ` +
-          (isCurrentMonth ? 'bg-white hover:bg-slate-50' : 'bg-slate-50/70 text-slate-400 hover:bg-slate-100/70') +
-          (isSelected ? ' ring-2 ring-inset ring-brand-500 bg-brand-50/20 z-10' : '');
-
-        cell.onclick = () => {
-          selectedDate = dateStr;
-          if (!isCurrentMonth) {
-            calYear = cellYear;
-            calMonth = cellMonth;
-          }
-          renderCalendar();
-          renderDailyAgenda();
-        };
-
-        // Top row: Day number
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-between w-full';
-
-        const numSpan = document.createElement('span');
-        numSpan.textContent = dayNum;
-        numSpan.className = `inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-xs sm:text-sm font-semibold ` +
-          (isToday
-            ? 'bg-brand-600 text-white shadow-sm shadow-brand-500/30'
-            : isSelected
-              ? 'text-brand-700'
-              : isCurrentMonth ? 'text-slate-800' : 'text-slate-400');
-
-        topRow.appendChild(numSpan);
-
-        if (dayActs.length > 0) {
-          const countDot = document.createElement('span');
-          countDot.className = 'hidden sm:inline-block text-[10px] font-semibold text-slate-400';
-          countDot.textContent = `${dayActs.length}`;
-          topRow.appendChild(countDot);
-        }
-
-        cell.appendChild(topRow);
-
-        // Bottom row: Activity badges (Desktop) / Dots (Mobile)
-        if (dayActs.length > 0) {
-          const badgesWrap = document.createElement('div');
-          badgesWrap.className = 'w-full mt-1 space-y-0.5 hidden sm:block';
-
-          dayActs.slice(0, 2).forEach(act => {
-            const meta = CATEGORY_META[act.category] || CATEGORY_META.Other;
-            const pill = document.createElement('div');
-            pill.className = `px-1.5 py-0.5 rounded text-[10px] font-medium truncate border flex items-center gap-1 ${meta.badge} ` +
-              (act.status === 'completed' ? 'opacity-55 line-through' : '');
-            pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}"></span><span class="truncate">${escapeHtml(act.title)}</span>`;
-            badgesWrap.appendChild(pill);
-          });
-
-          if (dayActs.length > 2) {
-            const more = document.createElement('div');
-            more.className = 'text-[10px] font-semibold text-slate-500 pl-1';
-            more.textContent = `+${dayActs.length - 2} more`;
-            badgesWrap.appendChild(more);
-          }
-
-          cell.appendChild(badgesWrap);
-
-          // Mobile dots
-          const dotsWrap = document.createElement('div');
-          dotsWrap.className = 'flex sm:hidden flex-wrap gap-1 mt-1';
-          dayActs.slice(0, 4).forEach(act => {
-            const meta = CATEGORY_META[act.category] || CATEGORY_META.Other;
-            const dot = document.createElement('span');
-            dot.className = `w-1.5 h-1.5 rounded-full ${meta.dot} ${act.status === 'completed' ? 'opacity-40' : ''}`;
-            dotsWrap.appendChild(dot);
-          });
-          cell.appendChild(dotsWrap);
-        }
-
-        grid.appendChild(cell);
-      }
-    }
-
-    function renderDailyAgenda() {
-      const badgeEl = document.getElementById('agendaDayBadge');
-      const titleEl = document.getElementById('agendaDateTitle');
-      const countEl = document.getElementById('agendaCountText');
-      const listEl = document.getElementById('agendaList');
-
-      badgeEl.textContent = selectedDate === TODAY_STR ? 'Today' : (selectedDate > TODAY_STR ? 'Upcoming Day' : 'Past Day');
-      badgeEl.className = `text-xs font-semibold uppercase tracking-wider ` +
-        (selectedDate === TODAY_STR ? 'text-brand-600' : 'text-slate-500');
-      titleEl.textContent = formatDateReadable(selectedDate);
-
-      const dayActs = sortByDateTime(activities.filter(a => a.date === selectedDate));
-      const completedCount = dayActs.filter(a => a.status === 'completed').length;
-      countEl.textContent = `${dayActs.length} ${dayActs.length === 1 ? 'activity' : 'activities'} (${completedCount} completed)`;
-
-      if (dayActs.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-10 px-4">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-              <i data-lucide="calendar-off" class="w-6 h-6"></i>
-            </div>
-            <p class="text-sm font-semibold text-slate-700">No activities scheduled</p>
-            <p class="text-xs text-slate-500 mt-1">Click the + button above to add a meeting or task for this day.</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Pending</span>`;
       }
 
-      listEl.innerHTML = dayActs.map(act => {
-        const meta = CATEGORY_META[act.category] || CATEGORY_META.Other;
-        const prioClass = PRIORITY_META[act.priority] || PRIORITY_META.Medium;
-        const isDone = act.status === 'completed';
+      // Navigation & Views
+      function setActiveView(viewName) {
+        activeView = viewName;
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) target.classList.remove('hidden');
 
-        return `
-          <div class="group p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all ${isDone ? 'bg-slate-50/70' : 'shadow-sm'}">
-            <div class="flex items-start gap-3">
-              <button onclick="toggleStatus('${act.id}')" class="mt-0.5 shrink-0 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-brand-500 bg-white'}" title="Toggle completed">
-                ${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-              </button>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                  <p class="text-sm font-semibold text-slate-900 leading-snug ${isDone ? 'line-through text-slate-500' : ''}">${escapeHtml(act.title)}</p>
-                  <div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                    <button onclick="openModal('${act.id}')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-brand-600" title="Edit">
-                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    </button>
-                    <button onclick="deleteActivity('${act.id}')" class="p-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="Delete">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                    <i data-lucide="clock" class="w-3 h-3"></i>
-                    ${formatTime12h(act.time)}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badge}">${act.category}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${prioClass}">${act.priority}</span>
-                </div>
-                ${act.notes ? `<p class="text-xs text-slate-500 mt-2 leading-relaxed">${escapeHtml(act.notes)}</p>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      lucide.createIcons();
-    }
-
-    function renderMiniMeetings() {
-      const container = document.getElementById('miniMeetingsList');
-      const upcomingMeetings = sortByDateTime(
-        activities.filter(a => a.category === 'Meeting' && a.status === 'pending' && a.date >= TODAY_STR)
-      ).slice(0, 3);
-
-      if (upcomingMeetings.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">No upcoming meetings scheduled.</p>`;
-        return;
-      }
-
-      container.innerHTML = upcomingMeetings.map(m => `
-        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/50 transition-colors cursor-pointer" onclick="selectedDate='${m.date}'; calYear=${Number(m.date.slice(0,4))}; calMonth=${Number(m.date.slice(5,7))-1}; renderCalendar(); renderDailyAgenda();">
-          <div class="min-w-0">
-            <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(m.title)}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${formatDateReadable(m.date)} • ${formatTime12h(m.time)}</p>
-          </div>
-          <span class="shrink-0 w-2 h-2 rounded-full bg-indigo-500"></span>
-        </div>
-      `).join('');
-    }
-
-    // =========================================================================
-    // RENDER: UPCOMING VIEW
-    // =========================================================================
-    function renderUpcoming() {
-      const catFilter = document.getElementById('upcomingCategoryFilter').value;
-      const prioFilter = document.getElementById('upcomingPriorityFilter').value;
-
-      const filtered = sortByDateTime(
-        activities.filter(a => {
-          if (a.status !== 'pending' || a.date < TODAY_STR) return false;
-          if (catFilter !== 'ALL' && a.category !== catFilter) return false;
-          if (prioFilter !== 'ALL' && a.priority !== prioFilter) return false;
-          return true;
-        })
-      );
-
-      const meetings = filtered.filter(a => a.category === 'Meeting');
-      const others = filtered.filter(a => a.category !== 'Meeting');
-
-      // Meetings Grid
-      const mGrid = document.getElementById('upcomingMeetingsGrid');
-      if (meetings.length === 0) {
-        mGrid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">No upcoming meetings match the selected filters.</div>`;
-      } else {
-        mGrid.innerHTML = meetings.map(m => {
-          const isToday = m.date === TODAY_STR;
-          const prioClass = PRIORITY_META[m.priority] || PRIORITY_META.Medium;
-          return `
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-              <div>
-                <div class="flex items-start justify-between gap-2 mb-3">
-                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isToday ? 'bg-brand-600 text-white' : 'bg-indigo-50 text-indigo-700'}">
-                    ${isToday ? 'Today' : formatDateReadable(m.date)}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${prioClass}">${m.priority}</span>
-                </div>
-                <h4 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(m.title)}</h4>
-                <p class="text-xs font-medium text-slate-500 mt-1 flex items-center gap-1.5">
-                  <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-500"></i>
-                  ${formatTime12h(m.time)}
-                </p>
-                ${m.notes ? `<p class="text-xs text-slate-600 mt-3 line-clamp-2">${escapeHtml(m.notes)}</p>` : ''}
-              </div>
-              <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                <button onclick="toggleStatus('${m.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:text-emerald-700">
-                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                  Mark Done
-                </button>
-                <div class="flex items-center gap-1">
-                  <button onclick="openModal('${m.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-brand-600" title="Edit">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  </button>
-                  <button onclick="deleteActivity('${m.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="Delete">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Other Pending Activities
-      const oList = document.getElementById('upcomingActivitiesList');
-      if (others.length === 0) {
-        oList.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No other pending activities match the selected filters.</div>`;
-      } else {
-        oList.innerHTML = others.map(a => {
-          const meta = CATEGORY_META[a.category] || CATEGORY_META.Other;
-          const prioClass = PRIORITY_META[a.priority] || PRIORITY_META.Medium;
-          return `
-            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
-              <div class="flex items-start gap-3 min-w-0">
-                <button onclick="toggleStatus('${a.id}')" class="mt-0.5 shrink-0 w-5 h-5 rounded-md border border-slate-300 hover:border-brand-500 bg-white flex items-center justify-center" title="Mark as done"></button>
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(a.title)}</p>
-                  <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500">
-                    <span>${a.date === TODAY_STR ? 'Today' : formatDateReadable(a.date)} • ${formatTime12h(a.time)}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badge}">${a.category}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${prioClass}">${a.priority}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
-                <button onclick="openModal('${a.id}')" class="p-1.5 rounded-lg hover:bg-slate-200/60 text-slate-400 hover:text-brand-600" title="Edit">
-                  <i data-lucide="pencil" class="w-4 h-4"></i>
-                </button>
-                <button onclick="deleteActivity('${a.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="Delete">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      lucide.createIcons();
-    }
-
-    // =========================================================================
-    // RENDER: ANALYTICS & SUMMARY VIEW
-    // =========================================================================
-    function renderSummary() {
-      // Update toggle buttons
-      const btnMonth = document.getElementById('btnToggleMonth');
-      const btnYear = document.getElementById('btnToggleYear');
-      btnMonth.className = `px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${summaryMode === 'month' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
-      btnYear.className = `px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${summaryMode === 'year' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
-
-      // Update period label
-      document.getElementById('summaryPeriodLabel').textContent = summaryMode === 'month'
-        ? `${MONTH_NAMES[summaryMonth]} ${summaryYear}`
-        : `Year ${summaryYear}`;
-
-      // Filter activities for selected period
-      const periodActs = activities.filter(a => {
-        const y = Number(a.date.slice(0, 4));
-        const m = Number(a.date.slice(5, 7)) - 1;
-        if (summaryMode === 'year') return y === summaryYear;
-        return y === summaryYear && m === summaryMonth;
-      });
-
-      const total = periodActs.length;
-      const completed = periodActs.filter(a => a.status === 'completed').length;
-      const pending = total - completed;
-      const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
-
-      // Update KPI Cards
-      document.getElementById('kpiTotal').textContent = total;
-      document.getElementById('kpiTotalSub').textContent = summaryMode === 'month' ? `In ${MONTH_NAMES[summaryMonth]}` : `Throughout ${summaryYear}`;
-      document.getElementById('kpiCompleted').textContent = completed;
-      document.getElementById('kpiPending').textContent = pending;
-      document.getElementById('kpiRate').textContent = `${rate}%`;
-      document.getElementById('kpiRateBar').style.width = `${rate}%`;
-
-      // Render Charts
-      renderCategoryChart(periodActs);
-      renderTrendChart(periodActs);
-
-      // Render Completed History Table
-      renderHistoryTable(periodActs.filter(a => a.status === 'completed'));
-    }
-
-    function renderCategoryChart(periodActs) {
-      const ctx = document.getElementById('categoryChart').getContext('2d');
-      if (categoryChartInstance) categoryChartInstance.destroy();
-
-      const cats = Object.keys(CATEGORY_META);
-      const counts = cats.map(c => periodActs.filter(a => a.category === c).length);
-      const colors = cats.map(c => CATEGORY_META[c].hex);
-
-      const hasData = counts.some(c => c > 0);
-
-      categoryChartInstance = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-          labels: hasData ? cats : ['No Data'],
-          datasets: [{
-            data: hasData ? counts : [1],
-            backgroundColor: hasData ? colors : ['#e2e8f0'],
-            borderWidth: 2,
-            borderColor: '#ffffff',
-            hoverOffset: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '66%',
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                usePointStyle: true,
-                pointStyle: 'circle',
-                padding: 14,
-                font: { family: 'Inter', size: 11, weight: '500' }
-              }
-            },
-            tooltip: {
-              enabled: hasData
-            }
-          }
-        }
-      });
-    }
-
-    function renderTrendChart(periodActs) {
-      const ctx = document.getElementById('trendChart').getContext('2d');
-      if (trendChartInstance) trendChartInstance.destroy();
-
-      const titleEl = document.getElementById('trendChartTitle');
-      const subEl = document.getElementById('trendChartSubtitle');
-
-      let labels, completedData, pendingData;
-
-      if (summaryMode === 'year') {
-        titleEl.textContent = `Monthly Activity Trend (${summaryYear})`;
-        subEl.textContent = 'Completed vs Pending activities across each month';
-        labels = SHORT_MONTHS;
-        completedData = Array(12).fill(0);
-        pendingData = Array(12).fill(0);
-        periodActs.forEach(a => {
-          const m = Number(a.date.slice(5, 7)) - 1;
-          if (a.status === 'completed') completedData[m]++;
-          else pendingData[m]++;
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const isMatch = btn.dataset.nav === viewName;
+          btn.classList.toggle('bg-white', isMatch);
+          btn.classList.toggle('text-brand-700', isMatch);
+          btn.classList.toggle('shadow-sm', isMatch);
+          btn.classList.toggle('text-slate-600', !isMatch);
+          btn.classList.toggle('hover:text-slate-900', !isMatch);
         });
-      } else {
-        titleEl.textContent = 'Completed vs Pending by Category';
-        subEl.textContent = `Status breakdown for ${MONTH_NAMES[summaryMonth]} ${summaryYear}`;
-        labels = Object.keys(CATEGORY_META);
-        completedData = labels.map(c => periodActs.filter(a => a.category === c && a.status === 'completed').length);
-        pendingData = labels.map(c => periodActs.filter(a => a.category === c && a.status === 'pending').length);
+
+        renderAll();
       }
 
-      trendChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Completed',
-              data: completedData,
-              backgroundColor: '#10b981',
-              borderRadius: 6,
-              maxBarThickness: 28
-            },
-            {
-              label: 'Pending',
-              data: pendingData,
-              backgroundColor: '#f59e0b',
-              borderRadius: 6,
-              maxBarThickness: 28
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: {
-              stacked: true,
-              grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 11 } }
-            },
-            y: {
-              stacked: true,
-              beginAtZero: true,
-              ticks: { stepSize: 1, precision: 0, font: { family: 'Inter', size: 11 } },
-              grid: { color: '#f1f5f9' }
-            }
-          },
-          plugins: {
-            legend: {
-              position: 'top',
-              align: 'end',
-              labels: {
-                usePointStyle: true,
-                pointStyle: 'circle',
-                font: { family: 'Inter', size: 11, weight: '500' }
+      function renderAll() {
+        renderCalendar();
+        renderDailyAgenda();
+        renderUpcomingNext();
+        renderUpcoming();
+        renderSummary();
+        refreshIcons();
+      }
+
+      // =========================================================
+      // CALENDAR VIEW
+      // =========================================================
+      function renderCalendar() {
+        const titleEl = document.getElementById('calendarMonthTitle');
+        const gridEl = document.getElementById('calendarGrid');
+        if (!titleEl || !gridEl) return;
+
+        titleEl.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+
+        const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const daysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+        const byDate = {};
+        activities.forEach(a => {
+          if (!byDate[a.date]) byDate[a.date] = [];
+          byDate[a.date].push(a);
+        });
+
+        const totalCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
+        let html = '';
+
+        for (let i = 0; i < totalCells; i++) {
+          let cellDay, cellMonth = currentMonth, cellYear = currentYear, isCurrentMonth = true;
+
+          if (i < firstDayOfMonth) {
+            cellDay = daysInPrevMonth - firstDayOfMonth + i + 1;
+            cellMonth = currentMonth - 1;
+            if (cellMonth < 0) { cellMonth = 11; cellYear--; }
+            isCurrentMonth = false;
+          } else if (i >= firstDayOfMonth + daysInMonth) {
+            cellDay = i - (firstDayOfMonth + daysInMonth) + 1;
+            cellMonth = currentMonth + 1;
+            if (cellMonth > 11) { cellMonth = 0; cellYear++; }
+            isCurrentMonth = false;
+          } else {
+            cellDay = i - firstDayOfMonth + 1;
+          }
+
+          const dateStr = `${cellYear}-${pad2(cellMonth + 1)}-${pad2(cellDay)}`;
+          const isToday = dateStr === TODAY_STR;
+          const isSelected = dateStr === selectedDate;
+          const dayActs = (byDate[dateStr] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+          const cellBg = isSelected
+            ? 'bg-brand-50/70 ring-2 ring-inset ring-brand-500/70'
+            : isCurrentMonth
+              ? 'bg-white hover:bg-slate-50/80'
+              : 'bg-slate-50/50 text-slate-400 hover:bg-slate-100/60';
+
+          const dayNumClass = isToday
+            ? 'bg-brand-600 text-white font-bold shadow-sm'
+            : isSelected
+              ? 'text-brand-700 font-bold'
+              : isCurrentMonth
+                ? 'text-slate-700 font-semibold'
+                : 'text-slate-400 font-medium';
+
+          let dotsHtml = '';
+          if (dayActs.length > 0) {
+            const visible = dayActs.slice(0, 4);
+            dotsHtml = `<div class="mt-1.5 flex flex-wrap items-center gap-1">` +
+              visible.map(act => {
+                const meta = CATEGORY_META[act.category] || CATEGORY_META.Other;
+                return `<span class="w-2 h-2 rounded-full ${meta.dot} ${act.completed ? 'opacity-40' : ''}" title="${escapeHtml(act.title)} (${escapeHtml(act.category)})"></span>`;
+              }).join('') +
+              (dayActs.length > 4 ? `<span class="text-[10px] font-semibold text-slate-500">+${dayActs.length - 4}</span>` : '') +
+              `</div>`;
+          }
+
+          html += `
+            <button type="button" data-date="${dateStr}" class="calendar-day-cell relative min-h-[70px] sm:min-h-[88px] p-1.5 sm:p-2 text-left transition flex flex-col justify-start ${cellBg}">
+              <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs ${dayNumClass}">${cellDay}</span>
+              ${dotsHtml}
+            </button>
+          `;
+        }
+
+        gridEl.innerHTML = html;
+      }
+
+      // Elevated Card-based Daily Agenda
+      function renderDailyAgenda() {
+        const headingEl = document.getElementById('selectedDateHeading');
+        const countEl = document.getElementById('selectedDateCount');
+        const listEl = document.getElementById('dailyAgendaList');
+        if (!headingEl || !countEl || !listEl) return;
+
+        headingEl.textContent = formatDisplayDate(selectedDate);
+        const dayActs = activities
+          .filter(a => a.date === selectedDate)
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+        countEl.textContent = `${dayActs.length} ${dayActs.length === 1 ? 'activity' : 'activities'} scheduled`;
+
+        if (dayActs.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300/90 text-center py-8 px-4">
+              <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-700">No activities for this day</p>
+              <p class="text-xs text-slate-400 mt-1">Plan a meeting, workout, or travel trip.</p>
+              <button type="button" data-action="add-activity" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Add Activity
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = dayActs.map(act => {
+          const meta = CATEGORY_META[act.category] || CATEGORY_META.Other;
+          return `
+            <article class="relative overflow-hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+              <!-- Left Category Accent Stripe -->
+              <span class="absolute left-0 top-0 bottom-0 w-1.5 ${meta.stripe}"></span>
+
+              <div class="pl-5 pr-4 py-4">
+                <!-- Top Row: Badge + Status Pill -->
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  ${getCategoryBadgeHtml(act.category, 'sm')}
+                  ${getStatusPillHtml(act.completed)}
+                </div>
+
+                <!-- Title & Notes -->
+                <div class="flex items-start gap-2.5">
+                  <button type="button" data-action="toggle-complete" data-id="${act.id}" class="mt-0.5 shrink-0 text-slate-300 hover:text-brand-600 transition" title="${act.completed ? 'Mark as pending' : 'Mark as completed'}">
+                    ${act.completed
+                      ? '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>'
+                      : '<i data-lucide="circle" class="w-5 h-5"></i>'}
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <h4 class="text-sm font-bold leading-snug ${act.completed ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(act.title)}</h4>
+                    ${act.notes ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(act.notes)}</p>` : ''}
+                  </div>
+                </div>
+
+                <!-- Footer Row: Time/Duration + Edit/Delete Actions -->
+                <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <span>${formatTime(act.time)} · ${act.duration || 60} min</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-action="edit-activity" data-id="${act.id}" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition inline-flex items-center gap-1" title="Edit activity">
+                      <i data-lucide="pencil" class="w-3 h-3"></i>
+                      Edit
+                    </button>
+                    <button type="button" data-action="delete-activity" data-id="${act.id}" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition inline-flex items-center gap-1" title="Delete activity">
+                      <i data-lucide="trash-2" class="w-3 h-3"></i>
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Upcoming Next Mini-Cards on the Calendar View Right Panel
+      function renderUpcomingNext() {
+        const container = document.getElementById('upcomingNextList');
+        if (!container) return;
+
+        // Show up to 4 upcoming incomplete activities (today or future)
+        const upcoming = activities
+          .filter(a => !a.completed && a.date >= TODAY_STR)
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+          .slice(0, 4);
+
+        if (upcoming.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-xl border border-dashed border-slate-200 py-5 px-3 text-center">
+              <p class="text-xs font-medium text-slate-500">No upcoming activities yet.</p>
+              <button type="button" data-action="add-activity" class="mt-2.5 text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Schedule one
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = upcoming.map(a => {
+          const meta = CATEGORY_META[a.category] || CATEGORY_META.Other;
+          return `
+            <button type="button" data-action="select-date" data-date="${a.date}" class="w-full text-left relative overflow-hidden bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-brand-200 transition p-3 pl-4 flex items-center justify-between gap-3 group">
+              <span class="absolute left-0 top-0 bottom-0 w-1 ${meta.stripe}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                  <span class="w-2 h-2 rounded-full ${meta.dot} shrink-0"></span>
+                  <span>${formatCompactDate(a.date)}</span>
+                  <span class="text-slate-300">·</span>
+                  <span>${formatTime(a.time)}</span>
+                </div>
+                <p class="text-xs font-bold text-slate-900 truncate mt-0.5 group-hover:text-brand-700 transition">${escapeHtml(a.title)}</p>
+              </div>
+              <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${meta.badge}">${escapeHtml(a.category)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // =========================================================
+      // UPCOMING TAB (Grouped by Date in Crisp Cards)
+      // =========================================================
+      function renderUpcoming() {
+        const container = document.getElementById('upcomingListContainer');
+        const searchEl = document.getElementById('upcomingSearchInput');
+        const catEl = document.getElementById('upcomingCategoryFilter');
+        if (!container) return;
+
+        const query = (searchEl?.value || '').trim().toLowerCase();
+        const catFilter = catEl?.value || 'ALL';
+
+        const filtered = activities
+          .filter(a => !a.completed)
+          .filter(a => catFilter === 'ALL' || a.category === catFilter)
+          .filter(a => !query || a.title.toLowerCase().includes(query) || (a.notes || '').toLowerCase().includes(query) || a.category.toLowerCase().includes(query))
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 text-center py-12 px-4">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-700">${activities.length === 0 ? 'No upcoming activities yet' : 'No matching upcoming activities'}</p>
+              <p class="text-xs text-slate-400 mt-1">${activities.length === 0 ? 'Click the button below to schedule your first activity.' : 'Try adjusting your search or category filter.'}</p>
+              <button type="button" data-action="add-activity" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Add Activity
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        // Group by date
+        const grouped = {};
+        filtered.forEach(a => {
+          if (!grouped[a.date]) grouped[a.date] = [];
+          grouped[a.date].push(a);
+        });
+
+        container.innerHTML = Object.keys(grouped).map(dateStr => {
+          const items = grouped[dateStr];
+          const isToday = dateStr === TODAY_STR;
+          return `
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider ${isToday ? 'text-brand-600' : 'text-slate-500'}">
+                  ${isToday ? 'Today · ' : ''}${formatDisplayDate(dateStr)}
+                </h3>
+                <span class="px-2 py-0.5 rounded-full bg-slate-200/70 text-[10px] font-semibold text-slate-600">${items.length}</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                ${items.map(a => {
+                  const meta = CATEGORY_META[a.category] || CATEGORY_META.Other;
+                  return `
+                    <article class="relative overflow-hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-4 pl-5 flex flex-col justify-between gap-3">
+                      <span class="absolute left-0 top-0 bottom-0 w-1.5 ${meta.stripe}"></span>
+                      <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                          ${getCategoryBadgeHtml(a.category, 'sm')}
+                          <span class="text-xs font-medium text-slate-500 inline-flex items-center gap-1">
+                            <i data-lucide="clock" class="w-3 h-3 text-slate-400"></i>
+                            ${formatTime(a.time)} · ${a.duration || 60}m
+                          </span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                          <button type="button" data-action="toggle-complete" data-id="${a.id}" class="mt-0.5 text-slate-300 hover:text-emerald-600 transition shrink-0" title="Mark complete">
+                            <i data-lucide="circle" class="w-5 h-5"></i>
+                          </button>
+                          <div class="min-w-0">
+                            <h4 class="text-sm font-bold text-slate-900">${escapeHtml(a.title)}</h4>
+                            ${a.notes ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(a.notes)}</p>` : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="pt-2.5 border-t border-slate-100 flex items-center justify-end gap-1.5">
+                        <button type="button" data-action="edit-activity" data-id="${a.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:text-brand-600 hover:border-brand-200 hover:bg-brand-50 transition inline-flex items-center gap-1">
+                          <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                        </button>
+                        <button type="button" data-action="delete-activity" data-id="${a.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition inline-flex items-center gap-1">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                        </button>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================
+      // SUMMARY VIEW & CHARTS
+      // =========================================================
+      function renderSummary() {
+        const periodLabelEl = document.getElementById('summaryPeriodLabel');
+        const historyCatEl = document.getElementById('historyCategoryFilter');
+        const historyBody = document.getElementById('historyTableBody');
+
+        document.querySelectorAll('.summary-mode-btn').forEach(btn => {
+          const isMatch = btn.dataset.summaryMode === summaryMode;
+          btn.classList.toggle('bg-brand-600', isMatch);
+          btn.classList.toggle('text-white', isMatch);
+          btn.classList.toggle('text-slate-600', !isMatch);
+          btn.classList.toggle('hover:text-slate-900', !isMatch);
+        });
+
+        const monthPrefix = `${currentYear}-${pad2(currentMonth + 1)}`;
+        const yearPrefix = `${currentYear}-`;
+
+        if (periodLabelEl) {
+          periodLabelEl.textContent = summaryMode === 'month'
+            ? `Insights for ${MONTH_NAMES[currentMonth]} ${currentYear}`
+            : `Insights for ${currentYear}`;
+        }
+
+        const periodActs = activities.filter(a =>
+          summaryMode === 'month' ? a.date.startsWith(monthPrefix) : a.date.startsWith(yearPrefix)
+        );
+
+        const total = periodActs.length;
+        const completed = periodActs.filter(a => a.completed).length;
+        const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
+        const totalMinutes = periodActs.reduce((sum, a) => sum + (Number(a.duration) || 0), 0);
+        const totalHours = (totalMinutes / 60).toFixed(1);
+
+        document.getElementById('kpiTotal').textContent = String(total);
+        document.getElementById('kpiCompleted').textContent = String(completed);
+        document.getElementById('kpiRate').textContent = `${rate}%`;
+        document.getElementById('kpiHours').textContent = `${totalHours}h`;
+
+        // Category Doughnut Chart
+        const catCounts = {};
+        CATEGORY_ORDER.forEach(c => { catCounts[c] = 0; });
+        periodActs.forEach(a => {
+          const key = CATEGORY_META[a.category] ? a.category : 'Other';
+          catCounts[key]++;
+        });
+
+        const nonZeroCats = CATEGORY_ORDER.filter(c => catCounts[c] > 0);
+        const catCanvas = document.getElementById('categoryChart');
+        const catEmpty = document.getElementById('categoryChartEmpty');
+
+        if (categoryChartInstance) {
+          categoryChartInstance.destroy();
+          categoryChartInstance = null;
+        }
+
+        if (nonZeroCats.length === 0) {
+          if (catCanvas) catCanvas.classList.add('hidden');
+          if (catEmpty) catEmpty.classList.remove('hidden');
+        } else {
+          if (catCanvas) catCanvas.classList.remove('hidden');
+          if (catEmpty) catEmpty.classList.add('hidden');
+
+          if (catCanvas && window.Chart) {
+            categoryChartInstance = new Chart(catCanvas, {
+              type: 'doughnut',
+              data: {
+                labels: nonZeroCats,
+                datasets: [{
+                  data: nonZeroCats.map(c => catCounts[c]),
+                  backgroundColor: nonZeroCats.map(c => CATEGORY_META[c].hex),
+                  borderWidth: 2,
+                  borderColor: '#ffffff',
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                  legend: {
+                    position: 'bottom',
+                    labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, padding: 14, font: { family: 'Inter', size: 11 } }
+                  }
+                }
               }
-            }
+            });
           }
         }
-      });
-    }
 
-    function renderHistoryTable(completedActs) {
-      const tbody = document.getElementById('historyTableBody');
-      const query = document.getElementById('historySearch').value.trim().toLowerCase();
-      const catFilter = document.getElementById('historyCategoryFilter').value;
+        // Monthly Activity Trend Bar Chart (stacked by category for currentYear)
+        const trendCanvas = document.getElementById('trendChart');
+        if (trendChartInstance) {
+          trendChartInstance.destroy();
+          trendChartInstance = null;
+        }
 
-      const filtered = sortByDateTime(completedActs).reverse().filter(a => {
-        if (catFilter !== 'ALL' && a.category !== catFilter) return false;
-        if (query && !a.title.toLowerCase().includes(query) && !(a.notes || '').toLowerCase().includes(query)) return false;
-        return true;
-      });
+        const yearActs = activities.filter(a => a.date.startsWith(yearPrefix));
+        const datasets = CATEGORY_ORDER.map(cat => {
+          const data = Array(12).fill(0);
+          yearActs.forEach(a => {
+            if ((a.category || 'Other') === cat) {
+              const mIdx = Number(a.date.split('-')[1]) - 1;
+              if (mIdx >= 0 && mIdx < 12) data[mIdx]++;
+            }
+          });
+          return {
+            label: cat,
+            data,
+            backgroundColor: CATEGORY_META[cat].hex,
+            borderRadius: 4,
+            maxBarThickness: 28
+          };
+        });
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-sm text-slate-500">No completed activities found for this period.</td></tr>`;
-        return;
+        if (trendCanvas && window.Chart) {
+          trendChartInstance = new Chart(trendCanvas, {
+            type: 'bar',
+            data: { labels: MONTH_SHORT, datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } },
+                y: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { family: 'Inter', size: 11 } }, grid: { color: '#f1f5f9' } }
+              },
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, padding: 12, font: { family: 'Inter', size: 11 } }
+                }
+              }
+            }
+          });
+        }
+
+        // Completed Activity History Table
+        if (historyBody) {
+          const histCat = historyCatEl?.value || 'ALL';
+          const completedList = periodActs
+            .filter(a => a.completed)
+            .filter(a => histCat === 'ALL' || a.category === histCat)
+            .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+
+          if (completedList.length === 0) {
+            historyBody.innerHTML = `
+              <tr>
+                <td colspan="5" class="py-10 px-4 text-center text-xs text-slate-400">
+                  No completed activities recorded for this period yet.
+                </td>
+              </tr>
+            `;
+          } else {
+            historyBody.innerHTML = completedList.map(a => `
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="py-3 px-4">
+                  <p class="font-semibold text-slate-800">${escapeHtml(a.title)}</p>
+                  ${a.notes ? `<p class="text-xs text-slate-400 truncate max-w-xs">${escapeHtml(a.notes)}</p>` : ''}
+                </td>
+                <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${formatShortDate(a.date)} · ${formatTime(a.time)}</td>
+                <td class="py-3 px-4 whitespace-nowrap">${getCategoryBadgeHtml(a.category, 'md')}</td>
+                <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${a.duration || 60} min</td>
+                <td class="py-3 px-4 whitespace-nowrap text-right">
+                  <button type="button" data-action="toggle-complete" data-id="${a.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition" title="Mark incomplete">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-action="delete-activity" data-id="${a.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </td>
+              </tr>
+            `).join('');
+          }
+        }
       }
 
-      tbody.innerHTML = filtered.map(a => {
-        const meta = CATEGORY_META[a.category] || CATEGORY_META.Other;
-        const prioClass = PRIORITY_META[a.priority] || PRIORITY_META.Medium;
-        return `
-          <tr class="hover:bg-slate-50/70 transition-colors">
-            <td class="py-3 px-4 sm:px-5">
-              <div class="font-semibold text-slate-900">${escapeHtml(a.title)}</div>
-              ${a.notes ? `<div class="text-xs text-slate-500 truncate max-w-xs">${escapeHtml(a.notes)}</div>` : ''}
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.badge}">${a.category}</span>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">
-              ${formatDateReadable(a.date)} <span class="text-slate-400">• ${formatTime12h(a.time)}</span>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${prioClass}">${a.priority}</span>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap text-right">
-              <button onclick="toggleStatus('${a.id}')" class="text-xs font-medium text-amber-600 hover:text-amber-700 mr-2" title="Reopen as pending">Reopen</button>
-              <button onclick="deleteActivity('${a.id}')" class="p-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 align-middle" title="Delete">
-                <i data-lucide="trash-2" class="w-4 h-4 inline"></i>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      // =========================================================
+      // MODALS & CRUD ACTIONS
+      // =========================================================
+      function openActivityModal(activity = null) {
+        const modal = document.getElementById('activityModal');
+        const titleEl = document.getElementById('modalTitle');
+        const form = document.getElementById('activityForm');
+        if (!modal || !form) return;
 
-      lucide.createIcons();
-    }
+        form.reset();
 
-    // =========================================================================
-    // MASTER RENDER
-    // =========================================================================
-    function renderAll() {
-      updateHeaderBadge();
-      if (currentView === 'calendar') {
-        renderCalendar();
-        renderDailyAgenda();
-        renderMiniMeetings();
-      } else if (currentView === 'upcoming') {
-        renderUpcoming();
-      } else if (currentView === 'summary') {
-        renderSummary();
+        if (activity) {
+          titleEl.textContent = 'Edit Activity';
+          document.getElementById('actId').value = activity.id;
+          document.getElementById('actTitle').value = activity.title;
+          document.getElementById('actDate').value = activity.date;
+          document.getElementById('actTime').value = activity.time || '09:00';
+          document.getElementById('actDuration').value = activity.duration || 60;
+          document.getElementById('actCategory').value = CATEGORY_META[activity.category] ? activity.category : 'Other';
+          document.getElementById('actNotes').value = activity.notes || '';
+          document.getElementById('actCompleted').checked = Boolean(activity.completed);
+        } else {
+          titleEl.textContent = 'Add Activity';
+          document.getElementById('actId').value = '';
+          document.getElementById('actDate').value = selectedDate || TODAY_STR;
+          document.getElementById('actTime').value = '09:00';
+          document.getElementById('actDuration').value = 60;
+          document.getElementById('actCategory').value = 'Meeting';
+          document.getElementById('actNotes').value = '';
+          document.getElementById('actCompleted').checked = false;
+        }
+
+        modal.classList.remove('hidden-modal');
+        setTimeout(() => document.getElementById('actTitle')?.focus(), 50);
+        refreshIcons();
       }
-      lucide.createIcons();
-    }
 
-    // =========================================================================
-    // EVENT LISTENERS & INITIALIZATION
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      loadActivities();
+      function closeActivityModal() {
+        document.getElementById('activityModal')?.classList.add('hidden-modal');
+      }
 
-      // View switcher tabs
-      document.querySelectorAll('.nav-tab, .nav-tab-mobile').forEach(btn => {
-        btn.addEventListener('click', () => switchView(btn.dataset.view));
-      });
+      function openClearAllModal() {
+        document.getElementById('clearAllModal')?.classList.remove('hidden-modal');
+        refreshIcons();
+      }
 
-      // Calendar Navigation
-      document.getElementById('btnPrevMonth').addEventListener('click', () => {
-        calMonth--;
-        if (calMonth < 0) { calMonth = 11; calYear--; }
-        renderCalendar();
-      });
-      document.getElementById('btnNextMonth').addEventListener('click', () => {
-        calMonth++;
-        if (calMonth > 11) { calMonth = 0; calYear++; }
-        renderCalendar();
-      });
-      document.getElementById('btnGoToday').addEventListener('click', () => {
-        calYear = 2026;
-        calMonth = 11;
-        selectedDate = TODAY_STR;
-        renderCalendar();
-        renderDailyAgenda();
-      });
+      function closeClearAllModal() {
+        document.getElementById('clearAllModal')?.classList.add('hidden-modal');
+      }
 
-      // Add / Modal controls
-      document.getElementById('btnAddActivity').addEventListener('click', () => openModal());
-      document.getElementById('btnAddForDay').addEventListener('click', () => openModal(null, selectedDate));
-      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
-      document.getElementById('btnCancelModal').addEventListener('click', closeModal);
-      document.getElementById('activityModal').addEventListener('click', (e) => {
-        if (e.target.id === 'activityModal') closeModal();
-      });
+      function showUndoToast(message) {
+        const toast = document.getElementById('undoToast');
+        const msgEl = document.getElementById('undoToastMsg');
+        if (!toast || !msgEl) return;
 
-      // Form Submit (Create / Update)
-      document.getElementById('activityForm').addEventListener('submit', (e) => {
+        msgEl.textContent = message;
+        toast.classList.remove('hidden-modal');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden-modal');
+          lastDeleted = null;
+        }, 5000);
+        refreshIcons();
+      }
+
+      function hideUndoToast() {
+        document.getElementById('undoToast')?.classList.add('hidden-modal');
+        if (toastTimer) clearTimeout(toastTimer);
+      }
+
+      function handleSaveForm(e) {
         e.preventDefault();
         const id = document.getElementById('actId').value;
-        const payload = {
-          id: id || 'act-' + Date.now(),
-          title: document.getElementById('actTitle').value.trim(),
-          date: document.getElementById('actDate').value,
-          time: document.getElementById('actTime').value,
-          category: document.getElementById('actCategory').value,
-          priority: document.getElementById('actPriority').value,
-          status: document.querySelector('input[name="actStatus"]:checked').value,
-          notes: document.getElementById('actNotes').value.trim(),
-        };
+        const title = document.getElementById('actTitle').value.trim();
+        const date = document.getElementById('actDate').value;
+        const time = document.getElementById('actTime').value || '09:00';
+        const duration = parseInt(document.getElementById('actDuration').value, 10) || 60;
+        const category = document.getElementById('actCategory').value || 'Other';
+        const notes = document.getElementById('actNotes').value.trim();
+        const completed = document.getElementById('actCompleted').checked;
+
+        if (!title || !date) return;
 
         if (id) {
           const idx = activities.findIndex(a => a.id === id);
-          if (idx !== -1) activities[idx] = payload;
-          showToast('Activity updated!', 'success');
+          if (idx !== -1) {
+            activities[idx] = { id, title, date, time, duration, category, notes, completed };
+          }
         } else {
-          activities.push(payload);
-          selectedDate = payload.date;
-          calYear = Number(payload.date.slice(0, 4));
-          calMonth = Number(payload.date.slice(5, 7)) - 1;
-          showToast('Activity added!', 'success');
+          const newId = 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          activities.push({ id: newId, title, date, time, duration, category, notes, completed });
         }
+
+        selectedDate = date;
+        const [y, m] = date.split('-').map(Number);
+        currentYear = y;
+        currentMonth = m - 1;
 
         saveActivities();
-        closeModal();
+        closeActivityModal();
         renderAll();
-      });
+      }
 
-      // Upcoming Filters
-      document.getElementById('upcomingCategoryFilter').addEventListener('change', renderUpcoming);
-      document.getElementById('upcomingPriorityFilter').addEventListener('change', renderUpcoming);
+      function toggleComplete(id) {
+        const act = activities.find(a => a.id === id);
+        if (!act) return;
+        act.completed = !act.completed;
+        saveActivities();
+        renderAll();
+      }
 
-      // Summary Controls
-      document.getElementById('btnToggleMonth').addEventListener('click', () => {
-        summaryMode = 'month';
-        renderSummary();
-      });
-      document.getElementById('btnToggleYear').addEventListener('click', () => {
-        summaryMode = 'year';
-        renderSummary();
-      });
-      document.getElementById('btnSummaryPrev').addEventListener('click', () => {
-        if (summaryMode === 'year') {
-          summaryYear--;
-        } else {
-          summaryMonth--;
-          if (summaryMonth < 0) { summaryMonth = 11; summaryYear--; }
-        }
-        renderSummary();
-      });
-      document.getElementById('btnSummaryNext').addEventListener('click', () => {
-        if (summaryMode === 'year') {
-          summaryYear++;
-        } else {
-          summaryMonth++;
-          if (summaryMonth > 11) { summaryMonth = 0; summaryYear++; }
-        }
-        renderSummary();
-      });
-      document.getElementById('historySearch').addEventListener('input', () => {
-        const periodActs = activities.filter(a => {
-          const y = Number(a.date.slice(0, 4));
-          const m = Number(a.date.slice(5, 7)) - 1;
-          return summaryMode === 'year' ? y === summaryYear : (y === summaryYear && m === summaryMonth);
+      function deleteActivity(id) {
+        const idx = activities.findIndex(a => a.id === id);
+        if (idx === -1) return;
+        lastDeleted = { item: activities[idx], index: idx };
+        activities.splice(idx, 1);
+        saveActivities();
+        renderAll();
+        showUndoToast(`Deleted "${lastDeleted.item.title}".`);
+      }
+
+      // =========================================================
+      // INITIALIZATION & EVENT DELEGATION
+      // =========================================================
+      document.addEventListener('DOMContentLoaded', () => {
+        activities = loadActivities();
+
+        // Navigation tabs
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => setActiveView(btn.dataset.nav));
         });
-        renderHistoryTable(periodActs.filter(a => a.status === 'completed'));
-      });
-      document.getElementById('historyCategoryFilter').addEventListener('change', () => {
-        const periodActs = activities.filter(a => {
-          const y = Number(a.date.slice(0, 4));
-          const m = Number(a.date.slice(5, 7)) - 1;
-          return summaryMode === 'year' ? y === summaryYear : (y === summaryYear && m === summaryMonth);
+
+        // Global event delegation for dynamic & repeated action buttons
+        document.addEventListener('click', (e) => {
+          const actionBtn = e.target.closest('[data-action]');
+          if (actionBtn) {
+            const action = actionBtn.dataset.action;
+            const id = actionBtn.dataset.id;
+
+            if (action === 'add-activity') {
+              openActivityModal(null);
+            } else if (action === 'edit-activity' && id) {
+              const act = activities.find(a => a.id === id);
+              if (act) openActivityModal(act);
+            } else if (action === 'delete-activity' && id) {
+              deleteActivity(id);
+            } else if (action === 'toggle-complete' && id) {
+              toggleComplete(id);
+            } else if (action === 'goto-upcoming') {
+              setActiveView('upcoming');
+            } else if (action === 'select-date' && actionBtn.dataset.date) {
+              selectedDate = actionBtn.dataset.date;
+              const [y, m] = selectedDate.split('-').map(Number);
+              currentYear = y;
+              currentMonth = m - 1;
+              renderCalendar();
+              renderDailyAgenda();
+              refreshIcons();
+            }
+            return;
+          }
+
+          // Calendar day click
+          const dayCell = e.target.closest('.calendar-day-cell');
+          if (dayCell && dayCell.dataset.date) {
+            selectedDate = dayCell.dataset.date;
+            const [y, m] = selectedDate.split('-').map(Number);
+            if (y !== currentYear || m - 1 !== currentMonth) {
+              currentYear = y;
+              currentMonth = m - 1;
+            }
+            renderCalendar();
+            renderDailyAgenda();
+            refreshIcons();
+          }
         });
-        renderHistoryTable(periodActs.filter(a => a.status === 'completed'));
-      });
 
-      // Keyboard Escape to close modal
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeModal();
-      });
+        // Calendar navigation controls
+        document.getElementById('prevMonthBtn')?.addEventListener('click', () => {
+          currentMonth--;
+          if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+          renderAll();
+        });
 
-      // Initial render
-      renderAll();
-    });
+        document.getElementById('nextMonthBtn')?.addEventListener('click', () => {
+          currentMonth++;
+          if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+          renderAll();
+        });
+
+        document.getElementById('todayBtn')?.addEventListener('click', () => {
+          const [y, m] = TODAY_STR.split('-').map(Number);
+          currentYear = y;
+          currentMonth = m - 1;
+          selectedDate = TODAY_STR;
+          renderAll();
+        });
+
+        // Upcoming filters
+        document.getElementById('upcomingSearchInput')?.addEventListener('input', () => {
+          renderUpcoming();
+          refreshIcons();
+        });
+        document.getElementById('upcomingCategoryFilter')?.addEventListener('change', () => {
+          renderUpcoming();
+          refreshIcons();
+        });
+
+        // Summary mode toggle & history filter
+        document.querySelectorAll('.summary-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            summaryMode = btn.dataset.summaryMode;
+            renderSummary();
+            refreshIcons();
+          });
+        });
+
+        document.getElementById('historyCategoryFilter')?.addEventListener('change', () => {
+          renderSummary();
+          refreshIcons();
+        });
+
+        // Activity Modal controls
+        document.getElementById('activityForm')?.addEventListener('submit', handleSaveForm);
+        document.getElementById('closeActivityModalBtn')?.addEventListener('click', closeActivityModal);
+        document.getElementById('cancelActivityBtn')?.addEventListener('click', closeActivityModal);
+        document.getElementById('activityModalBackdrop')?.addEventListener('click', closeActivityModal);
+
+        // Clear All Modal controls
+        document.getElementById('openClearAllBtn')?.addEventListener('click', openClearAllModal);
+        document.getElementById('cancelClearAllBtn')?.addEventListener('click', closeClearAllModal);
+        document.getElementById('clearAllBackdrop')?.addEventListener('click', closeClearAllModal);
+        document.getElementById('confirmClearAllBtn')?.addEventListener('click', () => {
+          activities = [];
+          saveActivities();
+          closeClearAllModal();
+          renderAll();
+        });
+
+        // Undo Toast controls
+        document.getElementById('undoDeleteBtn')?.addEventListener('click', () => {
+          if (lastDeleted) {
+            activities.splice(lastDeleted.index, 0, lastDeleted.item);
+            saveActivities();
+            lastDeleted = null;
+            hideUndoToast();
+            renderAll();
+          }
+        });
+        document.getElementById('dismissToastBtn')?.addEventListener('click', hideUndoToast);
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeActivityModal();
+            closeClearAllModal();
+          }
+        });
+
+        // Initial render
+        setActiveView('calendar');
+      });
+    })();
   </script>
 </body>
 </html>
